@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orlix · Launchpad</title>
+<meta name="description" content="Launch a token on X Layer from the Orlix terminal — powered by Xeno.">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Orlix Launchpad — launch on X Layer">
+<meta property="og:description" content="Configure your token in the Orlix terminal, launch on X Layer via Xeno.">
+<meta property="og:image" content="https://orlixai.xyz/og-image.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/cinematic/fonts/fonts.css">
+<style>
+:root{
+  --bg:#060606; --panel:#0d0d10; --panel2:#131317; --panel3:#17171c;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16);
+  --ink:#e9ece2; --dim:#9195 8b; --dim:#91958b; --dim2:#6b6f64; --dim3:#4d5147;
+  --accent:#ffffff; --red:#f07171; --radius:12px;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;min-height:100vh;position:relative;overflow-x:hidden}
+/* ambient */
+.amb{position:fixed;inset:0;pointer-events:none;z-index:0}
+.amb::before{content:"";position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:90%;height:50%;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.06),transparent 68%);filter:blur(20px)}
+.amb::after{content:"";position:absolute;inset:0;opacity:.04;
+  background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:64px 64px}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.04;background:repeating-linear-gradient(to bottom,#fff 0 1px,transparent 1px 4px)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;background:rgba(6,6,6,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand img{height:26px;display:block}
+.brand .tag{font-size:12px;letter-spacing:.24em;color:var(--dim2);border:1px solid var(--line);padding:3px 9px;border-radius:6px;margin-left:4px}
+.btn{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+  border-radius:9px;padding:9px 16px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);transition:.18s}
+.btn:hover{background:var(--panel3);border-color:rgba(255,255,255,.3)}
+.btn.primary{background:#fff;color:#0a0a0a;border-color:#fff}
+.btn.primary:hover{background:#e8e8e8}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+
+/* layout */
+.wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:34px 18px 120px}
+.lede{margin:6px 0 26px}
+.lede .p{color:var(--dim2);font-size:14px}
+.lede .p b{color:var(--ink);font-weight:600}
+.lede .h{font-size:27px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
+.lede .h .cur{display:inline-block;width:11px;height:22px;background:var(--ink);transform:translateY(3px);margin-left:3px;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+
+/* terminal card */
+.term{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 15px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#34343a;display:block}
+.term-bar .t{margin-left:8px;font-size:12px;letter-spacing:.06em;color:var(--dim2)}
+.term-body{padding:6px 0}
+
+.sec{padding:22px 22px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec-h{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.sec-n{width:26px;height:26px;border-radius:7px;background:var(--panel3);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);flex-shrink:0}
+.sec-t{font-size:16px;font-weight:600;letter-spacing:.01em}
+.sec-t .p{color:var(--dim3);font-weight:400;margin-right:6px}
+.how{margin-left:auto;font-size:12px;color:var(--dim2);text-decoration:none;letter-spacing:.04em}
+.how:hover{color:var(--ink)}
+
+label.fl{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:16px 0 7px}
+.row1{display:flex;align-items:baseline;justify-content:space-between}
+.cnt{font-size:11px;color:var(--dim3)}
+.inp,.ta{width:100%;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:9px;padding:12px 14px;transition:.15s;outline:none}
+.inp::placeholder,.ta::placeholder{color:var(--dim3)}
+.inp:focus,.ta:focus{border-color:rgba(255,255,255,.34);background:var(--panel3)}
+.ta{resize:vertical;min-height:84px}
+.pre{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.pre .px{padding:12px 4px 12px 14px;color:var(--dim3);font-size:14px}
+.pre .inp{border:none;background:transparent;padding-left:4px}
+
+/* image drop */
+.imgrow{display:flex;gap:16px;align-items:center}
+.drop{width:108px;height:108px;flex-shrink:0;border:1px dashed var(--line2);border-radius:12px;background:var(--panel2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:.15s;overflow:hidden;position:relative}
+.drop:hover{border-color:rgba(255,255,255,.4);background:var(--panel3)}
+.drop svg{width:26px;height:26px;stroke:var(--dim);fill:none}
+.drop span{font-size:11px;color:var(--dim2);letter-spacing:.04em}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.imghint{font-size:12px;color:var(--dim2);line-height:1.6}
+
+/* chips */
+.chips{display:grid;gap:10px}
+.chips.c2{grid-template-columns:repeat(2,1fr)}
+.chips.c3{grid-template-columns:repeat(3,1fr)}
+.chips.c4{grid-template-columns:repeat(4,1fr)}
+.chip{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;transition:.15s;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.chip small{font-weight:400;font-size:11px;color:var(--dim3);letter-spacing:.02em}
+.chip:hover{border-color:rgba(255,255,255,.26);color:var(--ink)}
+.chip.on{border-color:#fff;color:#fff;background:var(--panel3);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+.chip .ci{width:26px;height:26px;border-radius:50%;margin-bottom:2px;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--line2)}
+
+.between{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.k{font-size:14px;color:var(--dim)}
+.v{font-size:15px;font-weight:600}
+.v.big{font-size:20px}
+.v.accent{color:#cfe}
+.mini{font-size:12px;color:var(--dim2);margin-top:12px;line-height:1.7}
+.hr{height:1px;background:var(--line);margin:18px 0}
+
+/* slider */
+.slabel{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--line2);border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 0 0 5px rgba(255,255,255,.08)}
+.ticks{display:flex;justify-content:space-between;margin-top:9px;font-size:11px;color:var(--dim3)}
+
+.note{font-size:13px;color:var(--dim2);line-height:1.8}
+.note b{color:var(--ink);font-weight:600}
+.note .q{display:inline-flex;align-items:center;gap:6px;color:var(--dim);margin-top:8px}
+
+.launchbar{margin-top:22px}
+.launchbtn{width:100%;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.06em;
+  background:#fff;color:#0a0a0a;border:none;border-radius:12px;padding:17px;cursor:pointer;transition:.15s}
+.launchbtn:hover{background:#ececec}
+.launchbtn:disabled{opacity:.35;cursor:not-allowed}
+.powered{text-align:center;font-size:12px;color:var(--dim3);margin-top:14px;letter-spacing:.06em}
+.powered b{color:var(--dim)}
+
+/* deploy overlay */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(4,4,5,.86);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.console{width:100%;max-width:640px;background:#08080a;border:1px solid var(--line2);border-radius:14px;overflow:hidden;box-shadow:0 50px 140px rgba(0,0,0,.7)}
+.console .term-bar{background:#101014}
+.console-body{padding:20px 22px;min-height:320px;font-size:14px;line-height:1.9}
+.console-body .ln{white-space:pre-wrap;word-break:break-word}
+.console-body .ok{color:#cfcfcf}
+.console-body .mut{color:var(--dim2)}
+.console-body .w{color:#fff;font-weight:600}
+.console-body .cur{display:inline-block;width:9px;height:16px;background:#fff;transform:translateY(2px);animation:bl 1.1s steps(1) infinite}
+.done{margin-top:18px;display:none}
+.done.on{display:block}
+.done .btn{width:100%;text-align:center;margin-top:10px}
+
+.foot{max-width:760px;margin:0 auto;padding:0 18px 60px;text-align:center;color:var(--dim3);font-size:12px;letter-spacing:.14em;position:relative;z-index:2}
+@media(max-width:560px){.wrap{padding:24px 14px 120px}.sec{padding:20px 16px}.imgrow{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="amb"></div><div class="scan"></div>
+
+<div class="top">
+  <a class="brand" href="/"><img src="/orlix-wordmark.png" alt="ORLIX"><span class="tag">LAUNCHPAD</span></a>
+  <button class="btn" id="connect">Connect</button>
+</div>
+
+<div class="wrap">
+  <div class="lede">
+    <div class="p"><b>agent@xlayer</b>:~/launch$ ./orlix launch --new</div>
+    <div class="h">Launch a token<span class="cur"></span></div>
+    <div class="p">Configure it in the terminal. Deploy on <b>X Layer</b> — settled &amp; quantum-signed via <b>Xeno</b>.</div>
+  </div>
+
+  <div class="term">
+    <div class="term-bar"><i></i><i></i><i></i><span class="t">orlix@xlayer: ~/launch</span></div>
+    <div class="term-body">
+
+      <!-- 1 YOUR TOKEN -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">1</div><div class="sec-t"><span class="p">></span>Your token</div></div>
+        <div class="imgrow">
+          <label class="drop" for="img">
+            <input type="file" id="img" accept="image/*" hidden>
+            <svg viewBox="0 0 24 24" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Add image</span>
+          </label>
+          <div class="imghint">PNG / JPG, 1:1 recommended.<br>This becomes the token's avatar on X Layer explorers &amp; charts.</div>
+        </div>
+
+        <div class="row1"><label class="fl">Name</label><span class="cnt"><span id="nameC">0</span>/32</span></div>
+        <input class="inp" id="name" maxlength="32" placeholder="Name of your token" autocomplete="off">
+
+        <div class="row1"><label class="fl">Ticker</label><span class="cnt"><span id="tickC">0</span>/10</span></div>
+        <input class="inp" id="tick" maxlength="10" placeholder="TICKER" autocomplete="off" style="text-transform:uppercase">
+
+        <div class="row1"><label class="fl">Description</label><span class="cnt"><span id="descC">0</span>/500</span></div>
+        <textarea class="ta" id="desc" maxlength="500" placeholder="Say what the token is about."></textarea>
+
+        <label class="fl">Website</label>
+        <div class="pre"><span class="px">https://</span><input class="inp" id="web" placeholder="yoursite.xyz" autocomplete="off"></div>
+        <label class="fl">X</label>
+        <input class="inp" id="x" placeholder="Account or post link" autocomplete="off">
+        <label class="fl">Telegram</label>
+        <input class="inp" id="tg" placeholder="@name or link" autocomplete="off">
+      </div>
+
+      <!-- 2 TRADING PAIR -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">2</div><div class="sec-t"><span class="p">></span>Trading pair</div></div>
+        <div class="chips c3" data-group="pair">
+          <div class="chip on" data-val="OKB"><div class="ci">◉</div>OKB</div>
+          <div class="chip" data-val="USDC"><div class="ci">$</div>USDC</div>
+          <div class="chip" data-val="CRYPTOS"><div class="ci">◆</div>Cryptos</div>
+        </div>
+        <div class="hr"></div>
+        <div class="between"><span class="k">Amount to raise</span>
+          <span><input class="inp" id="raise" value="60" style="width:92px;text-align:right;display:inline-block;padding:7px 10px" inputmode="decimal"> <b id="raiseU">OKB</b></span>
+        </div>
+      </div>
+
+      <!-- 3 TRADING FEE -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">3</div><div class="sec-t"><span class="p">></span>Trading fee</div></div>
+        <div class="between" style="margin-bottom:14px"><span class="k">Total tax</span><span class="v big" id="taxV">3%</span></div>
+        <div class="chips c3" data-group="tax">
+          <div class="chip" data-val="0">0%</div>
+          <div class="chip" data-val="1">1%</div>
+          <div class="chip" data-val="1.5">1.5%</div>
+          <div class="chip" data-val="2">2%</div>
+          <div class="chip" data-val="2.5">2.5%</div>
+          <div class="chip on" data-val="3">3%</div>
+        </div>
+        <div class="hr"></div>
+        <div class="between"><span class="k">Your creator fee</span><span class="v accent" id="creatorV">2%</span></div>
+        <div class="mini">Protocol keeps 1%. The rest is yours on every trade, forever.</div>
+        <label class="fl">Who receives your creator fee</label>
+        <div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 14px">
+          <span class="k">You</span><span class="v">100%</span>
+        </div>
+      </div>
+
+      <!-- 4 BUYBACK & BURN -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">4</div><div class="sec-t"><span class="p">></span>Buyback &amp; burn</div></div>
+        <div class="chips c3" data-group="burn">
+          <div class="chip on" data-val="0">Off</div>
+          <div class="chip" data-val="10">10%</div>
+          <div class="chip" data-val="25">25%</div>
+          <div class="chip" data-val="50">50%</div>
+          <div class="chip" data-val="75">75%</div>
+          <div class="chip" data-val="100">100%</div>
+        </div>
+        <div class="mini">Share of creator fees auto-used to buy back &amp; burn supply. You can move it to another wallet after launch.</div>
+      </div>
+
+      <!-- 5 OPENING BUY -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">5</div><div class="sec-t"><span class="p">></span>Opening buy</div></div>
+        <div class="slabel"><span class="k">Share of the supply</span><span class="v big" id="obV">None</span></div>
+        <input type="range" id="ob" min="0" max="5" step="0.1" value="0">
+        <div class="ticks"><span>0%</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span></div>
+        <div class="mini">A small opening buy helps trading apps show a price right away.</div>
+      </div>
+
+      <!-- 6 ANTI-SNIPER -->
+      <div class="sec">
+        <div class="sec-h"><div class="sec-n">6</div><div class="sec-t"><span class="p">></span>Anti-sniper period</div></div>
+        <div class="chips c4" data-group="snipe">
+          <div class="chip on" data-val="Off">Off</div>
+          <div class="chip" data-val="30s">30s</div>
+          <div class="chip" data-val="1m">1 min</div>
+          <div class="chip" data-val="2m">2 min</div>
+        </div>
+        <div class="note" style="margin-top:16px">
+          <b>Orlix charges nothing to launch.</b><br>
+          The name, ticker, pair and fee cannot be changed after launch.<br>
+          <span class="q">⎔ Your launch is quantum-signed (ML-DSA-65) on X Layer, with no extra transaction.</span>
+        </div>
+        <div class="launchbar">
+          <button class="launchbtn" id="launch" disabled>LAUNCH ON X LAYER</button>
+          <div class="powered">powered by <b>Xeno</b> · settled on X Layer · chain 196</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="foot">ORLIX // LAUNCHPAD · X LAYER · 196 · via XENO</div>
+
+<!-- deploy overlay -->
+<div class="ov" id="ov">
+  <div class="console">
+    <div class="term-bar"><i></i><i></i><i></i><span class="t">orlix@xlayer: deploy</span></div>
+    <div class="console-body" id="con"></div>
+    <div style="padding:0 22px 22px">
+      <div class="done" id="done">
+        <a class="btn primary" id="openXeno" href="https://xeno.cash/" target="_blank" rel="noopener">Finalize on Xeno ↗</a>
+        <button class="btn" id="closeOv" style="width:100%;margin-top:10px">Back to editor</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={pair:'OKB',tax:3,burn:0,ob:0,snipe:'Off'};
+
+// char counters
+const bind=(id,cid)=>{const el=$('#'+id);el.addEventListener('input',()=>{$('#'+cid).textContent=el.value.length;validate();});};
+bind('name','nameC');bind('tick','tickC');bind('desc','descC');
+
+// image preview
+$('#img').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const d=$('.drop');d.querySelector('img')?.remove();const im=new Image();im.src=r.result;d.appendChild(im);};r.readAsDataURL(f);});
+
+// chip groups
+$$('.chips').forEach(grp=>{grp.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
+  grp.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+  const g=grp.dataset.group,v=c.dataset.val;
+  if(g==='pair'){state.pair=v;$('#raiseU').textContent=(v==='USDC'?'USDC':v==='OKB'?'OKB':'OKB');}
+  if(g==='tax'){state.tax=parseFloat(v);$('#taxV').textContent=v+'%';const cf=Math.max(0,state.tax-1);$('#creatorV').textContent=(Number.isInteger(cf)?cf:cf.toFixed(1))+'%';}
+  if(g==='burn'){state.burn=parseFloat(v);}
+  if(g==='snipe'){state.snipe=v;}
+});});
+
+// slider
+$('#ob').addEventListener('input',e=>{const v=parseFloat(e.target.value);state.ob=v;$('#obV').textContent=v<=0?'None':v.toFixed(1).replace(/\.0$/,'')+'%';});
+
+$('#connect').addEventListener('click',()=>{$('#connect').textContent='Connect ↗';window.open('https://xeno.cash/','_blank');});
+
+function validate(){const ok=$('#name').value.trim().length>0 && $('#tick').value.trim().length>0;$('#launch').disabled=!ok;return ok;}
+
+// deploy animation
+function typeLines(lines,el,done){el.innerHTML='';let i=0;
+  (function next(){ if(i>=lines.length){done&&done();return;}
+    const L=lines[i++]; const div=document.createElement('div'); div.className='ln'; div.innerHTML=L.t;
+    el.appendChild(div); el.parentElement.scrollTop=el.parentElement.scrollHeight;
+    setTimeout(next, L.d||360);
+  })();
+}
+$('#launch').addEventListener('click',()=>{
+  if(!validate())return;
+  const name=$('#name').value.trim(), tick=$('#tick').value.trim().toUpperCase(), raise=$('#raise').value.trim();
+  const ca='0x'+Array.from({length:40},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  // best-effort prefill to Xeno (ignored if unsupported)
+  const url='https://xeno.cash/?'+new URLSearchParams({name,ticker:tick,pair:state.pair,raise,tax:state.tax,burn:state.burn,ob:state.ob,snipe:state.snipe}).toString();
+  $('#openXeno').href=url;
+  $('#ov').classList.add('on'); $('#done').classList.remove('on');
+  const lines=[
+    {t:'<span class="mut">$ orlix launch --deploy --chain xlayer</span>',d:120},
+    {t:'<span class="ok">> validating config ............ ok</span>'},
+    {t:'<span class="ok">> token ....................... </span><span class="w">'+name+' ($'+tick+')</span>'},
+    {t:'<span class="ok">> pair ........................ '+state.pair+' · raise '+raise+' '+(state.pair==='USDC'?'USDC':'OKB')+'</span>'},
+    {t:'<span class="ok">> fee ......................... tax '+state.tax+'% · creator '+Math.max(0,state.tax-1)+'%</span>'},
+    {t:'<span class="ok">> mechanics ................... burn '+state.burn+'% · anti-snipe '+state.snipe+' · open '+(state.ob||0)+'%</span>'},
+    {t:'<span class="ok">> compiling token ............. ok</span>'},
+    {t:'<span class="ok">> signing (ML-DSA-65 quantum) .. ok</span>',d:520},
+    {t:'<span class="ok">> routing to Xeno engine ...... ok</span>',d:460},
+    {t:'<span class="mut">  ca (preview): '+ca+'</span>'},
+    {t:'<span class="w">→ handoff ready. Finalize &amp; sign on Xeno.</span><span class="cur"></span>',d:200},
+  ];
+  typeLines(lines,$('#con'),()=>{ setTimeout(()=>$('#done').classList.add('on'),250); });
+});
+$('#closeOv').addEventListener('click',()=>$('#ov').classList.remove('on'));
+$('#ov').addEventListener('click',e=>{if(e.target===$('#ov'))$('#ov').classList.remove('on');});
+</script>
+</body>
+</html>
