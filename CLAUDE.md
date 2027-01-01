@@ -1,7 +1,56 @@
 # Orlix — CLAUDE.md
 
 ## Project Overview
-Orlix is an AI-powered analytics platform for **Robinhood Chain** (chain ID 4663). Live at orlix.xyz.
+Orlix is an AI-powered analytics platform for **X Layer** (OKX's L2, chain ID 196). Live at orlix.xyz.
+
+> **Rebrand (2027-01-01b) — Monochrome:** Owner replaced the lime-green identity with a
+> **monochrome black / white / silver-gray** system (matching a new minimalist logo + "ORLIX."
+> wordmark they provided). **No lime green anywhere** (`#CFF605` and its family are fully removed).
+> - Accent `#CFF605`→`#FFFFFF` (white); `--ember`/`--ember-hot`→white, `--violet`→gray `#a6a6ae`,
+>   `--ok`→gray `#d4d4d4` in `assets/cinematic/cinematic.css`. WebGL backdrop (`gl.js`) rim-light
+>   `vec3` flipped from green→silver/gray. Emerald success green, blue links, and stray yellow/orange
+>   accents also desaturated to gray. Reds kept (loss/down indicators only).
+> - `app.html`: the 3 **brand** terminal themes (`orlix` [default], `dark`, `noir-glass`) are now
+>   fully monochrome; the lime `.ascii-banner` "ORLIX" hero → white→gray ramp. The ~20 **famous
+>   opt-in editor-theme presets** (Dracula, Monokai, One Dark, …) are left authentic (they contained
+>   no lime after the sweep) — only their forced-lime `orange` slot was neutralized.
+> - `zero.html` terminal: lime removed; its other selectable theme hues (blue/purple/CRT) left as a
+>   feature.
+> - **Logo/icons replaced** with the owner-supplied mark (black `>_` broken-circle): `favicon.ico`,
+>   `icon-192/512.png`, `apple-touch-icon.png`, `orlix-logo.png`, `assets/nft/orlix-mark.png`
+>   (rendered black-on-white for crispness on any bg); `logo.svg` badge `#C6F135`→`#FFFFFF`.
+>   `orlix-wordmark.png` + `orlix-wordmark-light.png` replaced with the supplied "ORLIX." wordmark.
+> - Still TODO if owner wants 100% grayscale: the opt-in editor presets + small red/amber status
+>   accents still carry color (kept intentionally). Branch: `claude/orlix-logo-colors-update-f0jgxp`.
+
+> **Migration (2027-01-01) — Robinhood Chain → X Layer:** Orlix moved off **Robinhood Chain** to
+> **X Layer** (OKX L2). Owner's intent: launch on X Layer, remove every Robinhood Chain reference,
+> and drop the leftover token/NFT that lived on Robinhood. Because Orlix's contracts were deployed
+> on Robinhood Chain (and do not exist on X Layer), all the **on-chain frontend features were
+> deleted**, not ported:
+> - Deleted pages: `nft.html` (Agent mint), `launcher.html`, `curve.html`, `floor.html`,
+>   `agents.html` (Agent Wallets), `agent.html`, `box.html` (Agent Box), `certificate.html`,
+>   `distributions.html`, `amm.html` (NFT AMM), `seed.html`, `stock.html` (Stock Desk).
+> - Deleted assets: `assets/nft/phase2/` (1,079 metadata + images), `assets/nft/app.css`,
+>   `assets/nft/wallet.js`, the NFT preview images (`orlix-1..9.png`, `orlix-grid.png`,
+>   `orlix-animated.gif`), `assets/nft/tokens.js`, `assets/nft/reward-proofs.json`, `wallet-dist/`.
+> - Deleted backend: `api/launch.js`. Removed its route + all deleted-page routes from `vercel.json`.
+> - **Deleted `contracts/*.sol`** (all 9 Solidity sources). NFT + launcher are confirmed not
+>   needed going forward, so no relaunch is planned and the contract sources were removed too.
+>   (Recoverable from git history if ever needed.)
+> - `index.html` homepage: removed the "Agent Economy" section + menu links to the deleted features;
+>   hero/chain copy rebranded to X Layer.
+> - Chain config rebranded across kept files (app.html, dashboard.html, chat.js, x402.js,
+>   _token-search.js, _orlix-tier.js, auth.js, _keyboard.js, preloader.js, docs): chain ID
+>   `4663`→`196`, hex `0x1237`→`0xc4`, RPC→`https://rpc.xlayer.tech`, explorer→`https://www.oklink.com/xlayer`,
+>   native currency **ETH→OKB**, DexScreener slug `robinhood`→`xlayer`, copy "Robinhood Chain"→"X Layer".
+> - Color: folded the off-brand OKX-blue onchain-tools theme in `app.html` (and the keyboard avatar
+>   gradient) into the brand lime `#CFF605`/black, to match the logo.
+> - **Still-dormant legacy (NOT removed):** the x402 premium `$ORLIX` tier plumbing
+>   (`api/_orlix-tier.js`, `api/x402.js` wallet handler) still reads an `$ORLIX` balance — that token
+>   isn't live on X Layer, so it reads 0 / free tier. Left as-is; remove when the tier system is
+>   reworked. Also pre-existing **Base**-era Uniswap/lending tool definitions remain in `chat.js`
+>   (separate legacy, out of scope for this migration).
 
 > **Rebrand (2026-08-15):** Orlix relaunched on **Robinhood Chain only**. Base, B20, Arbitrum,
 > and the `$ORLIX` token were fully removed from the site — pages, backend chain configs, and
@@ -80,16 +129,20 @@ Orlix is an AI-powered analytics platform for **Robinhood Chain** (chain ID 4663
 - UFO saucer patrols above downtown; tractor beam + underglow are night-only (toggled alongside searchlights in `toggleDayNight`)
 - Intro camera: start (30,190,330) → end (15,125,275) — aerial framing that shows the whole peninsula
 
-### Robinhood Chain Integration (added July 2026)
-- Chain ID: 4663 (hex `0x1237`)
-- RPC: `https://rpc.mainnet.chain.robinhood.com/`
-- Explorer: `https://robinhoodchain.blockscout.com`
-- Network type: Arbitrum L2, ETH native currency
-- DexScreener chain ID: `'robinhood'` (used in API filters)
-- Supported in: `analyze.js`, `chat.js`, `token-search.js`, `x402.js`, `x402-market.js`, `app.html`, `index.html`
-- NOT supported in B20 files (B20 is Base-only)
+### X Layer Integration (migrated from Robinhood Chain 2027-01-01)
+- Chain ID: 196 (hex `0xc4`)
+- RPC: `https://rpc.xlayer.tech`
+- Explorer: `https://www.oklink.com/xlayer`
+- Network type: OKX L2 (Polygon CDK zkEVM), **OKB** native currency
+- DexScreener chain ID: `'xlayer'` (used in API filters)
+- Supported in: `chat.js` (`CHAINS.xlayer`, `SUPPORTED_CHAINS`, `CHAIN_LABELS`, `chainOf`), `x402.js` (`validPair`, `XLAYER_RPC`), `_token-search.js` (`SUPPORTED`), `_orlix-tier.js`, `auth.js`, `app.html` (`#pgChainSel` single option `xlayer`, `wallet_addEthereumChain` with OKB), `dashboard.html`, `index.html`
+- Onchain read tools in `chat.js` keep their legacy `base_get_*` names but target X Layer via the `chain` param (default `xlayer`); native-balance result key is now `balance_okb`. Write-action tool defs (Uniswap swap) are pre-existing Base-era legacy, untouched by this migration.
+- To add another chain later: extend `SUPPORTED_CHAINS`/`CHAIN_LABELS`/`CHAINS` + add a `#pgChainSel` option.
 
-### Arbitrum Integration (added July 2026)
+### Arbitrum Integration (added July 2026) — ⚠️ SUPERSEDED
+> Historical. As of the 2027-01-01 X Layer migration the live chain is **X Layer only**
+> (`SUPPORTED_CHAINS = new Set(['xlayer'])`). Base/Arbitrum/Robinhood are no longer wired in.
+> Kept below for context on the multi-chain pattern.
 - Arbitrum One: chain 42161, RPC `https://arb1.arbitrum.io/rpc`, explorer `https://arbiscan.io`, DexScreener id `'arbitrum'`
 - **Analytics/search** (DexScreener): `chat.js` (dexscreener_search/token), `_token-search.js`, `x402.js`, `app.html`
   - Multi-chain via set/label map, not chained ternaries:
@@ -182,3 +235,4 @@ git add -A && git commit -m "..." && git push origin main
 - `session_01RwaoCkty8pyct6jvvJenAn` — Base City scene revamp to match design mock: peninsula terrain (ocean wraps +Z and -X), river/bridges mirrored to +X flank, second ocean plane + shore/foam/reflection for the left bay, ships split across both waters, waterfront piers with lamps, bigger full moon repositioned upper-right, UFO with night-only tractor beam, aerial intro end pose. File: neural-map.html only.
 - `session_01RKMQuccsPyPAroZDB3eV6g` — Built cinematic Awwwards-style homepage (new index.html + assets/cinematic/). Old dashboard moved to dashboard.html (/dashboard route added to vercel.json). Self-hosted GSAP/ScrollTrigger/Lenis/Motion + Syne/JetBrains Mono fonts. Branch: claude/orlix-cinematic-website-f8zbid.
 - `session_01HPyQG1dNFKzZQeCRpX34pW` — Added Venice (api.venice.ai) as an uncensored LLM provider. New `venice-*` route in chat.js (OpenAI-compatible, streaming + non-streaming, `VENICE_API_KEY`) + "Venice Uncensored" (`venice-uncensored`) added to the PROVIDERS model dropdown in app.html. Router in chat.js now: mimo→xiaomimimo, venice→venice.ai, claude→bankr(Anthropic+MCP), else→bankr(OpenAI). Branch: claude/b20-mau-orlix-status-6ny1wr.
+- `session_019RuiJLRR2nBZGBVnU8JH88` — **Robinhood Chain → X Layer migration** (see Migration note at top). Deleted the 12 on-chain pages (nft/launcher/curve/floor/agents/agent/box/certificate/distributions/amm/seed/stock), `assets/nft/phase2` + NFT-suite assets, `api/launch.js`, and (follow-up, once NFT/launcher confirmed not needed) all `contracts/*.sol`; cleaned `vercel.json` routes. Rebranded all kept files to X Layer (chain 196/`0xc4`, RPC rpc.xlayer.tech, explorer oklink.com/xlayer, native OKB, DexScreener `xlayer`); reworked `index.html` (dropped Agent Economy section + dead menu links). Color: OKX-blue onchain theme in app.html + keyboard avatar gradient folded into brand lime `#CFF605`. Dormant `$ORLIX` tier plumbing + Base-era swap tool defs left untouched. Branch: claude/orlix-logo-colors-update-f0jgxp.

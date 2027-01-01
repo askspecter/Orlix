@@ -30,8 +30,8 @@ const BASE = 'https://term.works/api/v1/mpp';
 const ADVERTISER_ID = process.env.TERMWORKS_ADVERTISER_ID || '';
 
 const CAMPAIGN = {
-  title:   process.env.TW_TITLE   || '$_ orlix — analyze any base token + 19 AI models from your terminal',
-  message: process.env.TW_MESSAGE || '19 frontier AI models + live Base intelligence in one CLI — token analysis, wallet alerts, and B20 deploy. watching base. all of it.',
+  title:   process.env.TW_TITLE   || '$_ orlix — analyze any X Layer token + 19 AI models from your terminal',
+  message: process.env.TW_MESSAGE || '19 frontier AI models + live X Layer intelligence in one CLI — token analysis, wallet alerts, and onchain reads. watching X Layer. all of it.',
   url:     process.env.TW_URL     || 'https://orlixai.xyz',
   // sponsor=$0.05 min CPM · opportunity=$0.15 · role=$0.50 · job=$1.00
   opportunity_type: process.env.TW_TYPE || 'sponsor',

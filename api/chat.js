@@ -29,72 +29,72 @@ const ALLOWED_MODELS = new Set([
   'qwen3-coder', 'qwen3.7-plus', 'qwen3.6-flash',
 ]);
 
-// ── Tool definitions (Robinhood Chain onchain read tools) ───────────────────────────────
+// ── Tool definitions (X Layer onchain read tools) ───────────────────────────────
 const ALL_TOOLS = [
   {
     name: 'base_get_eth_balance',
-    description: 'Get the ETH balance of a wallet address on Robinhood Chain',
+    description: 'Get the native OKB balance of a wallet address on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         address: { type: 'string', description: 'Ethereum wallet address (0x...)' },
-        chain:   { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:   { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['address']
     }
   },
   {
     name: 'base_get_gas_price',
-    description: 'Get the current gas price in gwei on Robinhood Chain',
+    description: 'Get the current gas price in gwei on X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
   {
     name: 'base_get_transaction',
-    description: 'Get details of a transaction by its hash on Robinhood Chain',
+    description: 'Get details of a transaction by its hash on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         tx_hash: { type: 'string', description: 'Transaction hash (0x...)' },
-        chain:   { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:   { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['tx_hash']
     }
   },
   {
     name: 'base_get_latest_block',
-    description: 'Get the latest block information (tx count, gas usage) on Robinhood Chain',
+    description: 'Get the latest block information (tx count, gas usage) on X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
   {
     name: 'base_get_token_balance',
-    description: 'Get ERC20 token balance for a wallet address on Robinhood Chain',
+    description: 'Get ERC20 token balance for a wallet address on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         wallet_address: { type: 'string', description: 'Wallet address to check' },
         token_address:  { type: 'string', description: 'ERC20 token contract address on the selected chain' },
-        chain:          { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:          { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['wallet_address', 'token_address']
     }
   },
   {
     name: 'base_get_network_info',
-    description: 'Get general network info (chain ID, latest block, gas price) for Robinhood Chain',
+    description: 'Get general network info (chain ID, latest block, gas price) for X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
@@ -135,7 +135,7 @@ const ALL_TOOLS = [
   },
   {
     name: 'dexscreener_search',
-    description: 'Search for tokens on DexScreener by name or symbol. Returns price, liquidity, volume, and market data on Robinhood Chain.',
+    description: 'Search for tokens on DexScreener by name or symbol. Returns price, liquidity, volume, and market data on X Layer.',
     input_schema: {
       type: 'object',
       properties: {
@@ -146,7 +146,7 @@ const ALL_TOOLS = [
   },
   {
     name: 'dexscreener_token',
-    description: 'Get full market data for a specific token on Robinhood Chain: price, liquidity, volume, price changes 1h/6h/24h, buy/sell txns, market cap, FDV',
+    description: 'Get full market data for a specific token on X Layer: price, liquidity, volume, price changes 1h/6h/24h, buy/sell txns, market cap, FDV',
     input_schema: {
       type: 'object',
       properties: {
@@ -156,134 +156,34 @@ const ALL_TOOLS = [
     }
   },
   {
-    name: 'flaunch_new_tokens',
-    description: 'Get the newest token launches on Flaunch on Base mainnet. Returns recently launched meme tokens with price and market cap.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        limit: { type: 'number', description: 'Number of tokens to return, default 10, max 20' }
-      }
-    }
-  },
-  {
-    name: 'flaunch_top_tokens',
-    description: 'Get top tokens by market cap on Flaunch (Base). Returns ranked tokens with price, volume, and market data.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        limit: { type: 'number', description: 'Number of tokens to return, default 10, max 20' }
-      }
-    }
-  },
-  {
-    name: 'uniswap_quote',
-    description: 'Get a swap price quote on Base via Uniswap V3. Queries on-chain liquidity pools (all fee tiers: 0.01%, 0.05%, 0.3%, 1%). Supports single-hop and 2-hop routes through WETH.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        token_in:          { type: 'string', description: 'Input token contract address on Base. Use 0x0000000000000000000000000000000000000000 for native ETH. Always use the actual contract address, not a symbol.' },
-        token_out:         { type: 'string', description: 'Output token contract address on Base. Use 0x0000000000000000000000000000000000000000 for native ETH. Common: USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, WETH=0x4200000000000000000000000000000000000006' },
-        amount_in:         { type: 'string', description: 'Input amount in human-readable units, e.g. "0.1" for 0.1 ETH or "100" for 100 USDC' },
-        token_in_decimals: { type: 'number', description: 'Decimals of input token. ETH/WETH/most tokens=18, USDC/USDT=6. REQUIRED for correct amounts — call base_erc20_info first if unsure.' }
-      },
-      required: ['token_in', 'token_out', 'amount_in', 'token_in_decimals']
-    }
-  },
-  {
-    name: 'moonwell_markets',
-    description: 'Get lending and borrowing markets on Moonwell (Base). Returns supply APY, borrow APY, total supply, total borrows, and liquidity for each asset.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        asset: { type: 'string', description: 'Optional: specific asset to query, e.g. "USDC", "WETH", "ETH". Omit to get all markets.' }
-      }
-    }
-  },
-  {
-    name: 'moonwell_user_position',
-    description: 'Get a user\'s lending/borrowing position on Moonwell Base. Returns what they have supplied, borrowed, and their account health factor.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        wallet_address: { type: 'string', description: 'User wallet address (0x...)' }
-      },
-      required: ['wallet_address']
-    }
-  },
-  {
     name: 'base_erc20_info',
-    description: 'Get ERC20 token details on Robinhood Chain: name, symbol, decimals, total supply. Optionally check a wallet\'s balance of that token.',
+    description: 'Get ERC20 token details on X Layer: name, symbol, decimals, total supply. Optionally check a wallet\'s balance of that token.',
     input_schema: {
       type: 'object',
       properties: {
         token_address:  { type: 'string', description: 'ERC20 token contract address (0x...)' },
         wallet_address: { type: 'string', description: 'Optional: wallet address to check token balance for' },
-        chain:          { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:          { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['token_address']
     }
   },
-  {
-    name: 'uniswap_prepare_swap',
-    description: 'Prepare a swap transaction via Uniswap V3 SwapRouter on Base. Finds the best fee tier automatically. Supports ETH, USDC, WETH, and any token with Uniswap V3 liquidity on Base. For ERC20 input tokens, returns 2 transactions (approve + swap) — user must sign BOTH.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        token_in:          { type: 'string', description: 'Input token contract address on Base. Use 0x0000000000000000000000000000000000000000 for native ETH. Must be a real Base contract address.' },
-        token_out:         { type: 'string', description: 'Output token contract address on Base. Use 0x0000000000000000000000000000000000000000 for native ETH. Common: USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, WETH=0x4200000000000000000000000000000000000006' },
-        amount_in:         { type: 'string', description: 'Input amount in human-readable units, e.g. "0.1" for 0.1 ETH or "100" for 100 USDC' },
-        token_in_decimals: { type: 'number', description: 'CRITICAL — decimals of input token. Wrong value = wrong amount sent. ETH/WETH/most tokens=18, USDC/USDT=6. Use base_erc20_info to check if unsure.' },
-        wallet_address:    { type: 'string', description: 'User wallet address that will sign the transaction (0x...)' }
-      },
-      required: ['token_in', 'token_out', 'amount_in', 'token_in_decimals', 'wallet_address']
-    }
-  },
-  {
-    name: 'flaunch_prepare_launch',
-    description: 'Prepare an unsigned transaction to launch a new meme token on Flaunch (Base). Returns calldata the user signs to deploy and launch the token. Image must be a valid URL or base64.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        name:           { type: 'string', description: 'Token full name, e.g. "Doge on Base"' },
-        symbol:         { type: 'string', description: 'Token symbol, max 8 chars alphanumeric, e.g. "DOGEB"' },
-        description:    { type: 'string', description: 'Short description of the token' },
-        image_url:      { type: 'string', description: 'Image URL for the token logo' },
-        wallet_address: { type: 'string', description: 'Creator wallet address (0x...)' },
-        twitter_url:    { type: 'string', description: 'Optional: Twitter/X URL' },
-        website_url:    { type: 'string', description: 'Optional: Website URL' }
-      },
-      required: ['name', 'symbol', 'description', 'image_url', 'wallet_address']
-    }
-  },
-  {
-    name: 'moonwell_prepare_supply',
-    description: 'Prepare unsigned transactions to supply (deposit) an asset into Moonwell lending on Base. Returns calldata the user signs to earn lending yield.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        asset:          { type: 'string', description: 'Asset symbol to supply, e.g. "USDC", "WETH", "ETH"' },
-        amount:         { type: 'string', description: 'Amount to supply in human-readable units, e.g. "100" for 100 USDC' },
-        wallet_address: { type: 'string', description: 'User wallet address (0x...)' }
-      },
-      required: ['asset', 'amount', 'wallet_address']
-    }
-  }
 ];
 
 // ── Base MCP tool executor ────────────────────────────────────────────────────
-const ROBINHOOD_RPC = 'https://rpc.mainnet.chain.robinhood.com/';
+const XLAYER_RPC = 'https://rpc.xlayer.tech';
 
 // DexScreener chains Orlix surfaces in analytics/search.
-const SUPPORTED_CHAINS = new Set(['robinhood']);
-const CHAIN_LABELS = { robinhood: 'Robinhood Chain' };
+const SUPPORTED_CHAINS = new Set(['xlayer']);
+const CHAIN_LABELS = { xlayer: 'X Layer' };
 
-// Onchain read tools (balance/gas/tx/block) target Robinhood Chain.
+// Onchain read tools (balance/gas/tx/block) target X Layer.
 const CHAINS = {
-  robinhood: { id: 4663,  name: 'Robinhood Chain', rpc: ROBINHOOD_RPC, explorer: 'https://robinhoodchain.blockscout.com', bridge: null },
+  xlayer: { id: 196,  name: 'X Layer', rpc: XLAYER_RPC, explorer: 'https://www.oklink.com/xlayer', bridge: null },
 };
-function chainOf(input) { return CHAINS[(input && input.chain) || 'robinhood'] || CHAINS.robinhood; }
+function chainOf(input) { return CHAINS[(input && input.chain) || 'xlayer'] || CHAINS.xlayer; }
 
-async function rpc(method, params = [], url = ROBINHOOD_RPC) {
+async function rpc(method, params = [], url = XLAYER_RPC) {
   const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -301,8 +201,8 @@ async function executeTool(name, input) {
       case 'base_get_eth_balance': {
         const c = chainOf(input);
         const hex = await rpc('eth_getBalance', [input.address, 'latest'], c.rpc);
-        const eth = (parseInt(hex, 16) / 1e18).toFixed(8);
-        return { address: input.address, balance_eth: eth, network: c.name, chain_id: c.id };
+        const okb = (parseInt(hex, 16) / 1e18).toFixed(8);
+        return { address: input.address, balance_okb: okb, network: c.name, chain_id: c.id };
       }
       case 'base_get_gas_price': {
         const c = chainOf(input);
@@ -445,9 +345,9 @@ async function executeTool(name, input) {
             price_change_24h: p.priceChange?.h24,
             market_cap:       p.marketCap,
             pair_url:         p.url,
-            chain:            CHAIN_LABELS[p.chainId] || 'Robinhood Chain',
+            chain:            CHAIN_LABELS[p.chainId] || 'X Layer',
           }));
-        return { query: input.query, results: pairs, chains: ['Robinhood Chain'], source: 'DexScreener' };
+        return { query: input.query, results: pairs, chains: ['X Layer'], source: 'DexScreener' };
       }
       case 'dexscreener_token': {
         const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${input.address}`, {
@@ -456,7 +356,7 @@ async function executeTool(name, input) {
         if (!r.ok) return { error: `DexScreener error: ${r.status}` };
         const data = await r.json();
         const supported = (data.pairs || []).filter(p => SUPPORTED_CHAINS.has(p.chainId));
-        if (!supported.length) return { error: 'Token not found on Robinhood Chain', address: input.address };
+        if (!supported.length) return { error: 'Token not found on X Layer', address: input.address };
         const best = supported.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
         const age  = best.pairCreatedAt ? Math.floor((Date.now() - best.pairCreatedAt) / 86400000) + ' days' : null;
         const buys = best.txns?.h24?.buys || 0;
@@ -481,143 +381,8 @@ async function executeTool(name, input) {
           dex:              best.dexId,
           pair_age:         age,
           pair_url:         best.url,
-          chain:            CHAIN_LABELS[best.chainId] || 'Robinhood Chain'
+          chain:            CHAIN_LABELS[best.chainId] || 'X Layer'
         };
-      }
-      case 'flaunch_new_tokens': {
-        const limit = Math.min(input.limit || 10, 20);
-        const r = await fetch('https://mcp.flaunch.gg/v1/base/coins/new', {
-          signal: AbortSignal.timeout(8000)
-        });
-        if (!r.ok) return { error: `Flaunch error: ${r.status}` };
-        const data = await r.json();
-        const list = Array.isArray(data) ? data : (data.tokens || data.coins || []);
-        const tokens = list.slice(0, limit).map(t => ({
-          name:           t.name,
-          symbol:         t.symbol,
-          address:        t.tokenAddress || t.address,
-          price_usd:      t.priceUSD,
-          market_cap_usd: t.marketCapUSD,
-          volume_24h:     t.volume24h,
-          change_24h:     t.twentyFourHourChangePercentage
-        }));
-        return { tokens, count: tokens.length, source: 'Flaunch', chain: 'Base' };
-      }
-      case 'flaunch_top_tokens': {
-        const limit = Math.min(input.limit || 10, 20);
-        const r = await fetch('https://mcp.flaunch.gg/v1/base/coins/market-cap', {
-          signal: AbortSignal.timeout(8000)
-        });
-        if (!r.ok) return { error: `Flaunch error: ${r.status}` };
-        const data = await r.json();
-        const list = Array.isArray(data) ? data : (data.tokens || data.coins || []);
-        const tokens = list.slice(0, limit).map(t => ({
-          name:           t.name,
-          symbol:         t.symbol,
-          address:        t.tokenAddress || t.address,
-          price_usd:      t.priceUSD,
-          market_cap_usd: t.marketCapUSD,
-          volume_24h:     t.volume24h,
-          change_24h:     t.twentyFourHourChangePercentage
-        }));
-        return { tokens, count: tokens.length, source: 'Flaunch', chain: 'Base' };
-      }
-      case 'uniswap_quote': {
-        const WETH     = '0x4200000000000000000000000000000000000006';
-        const QUOTER   = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a';
-        const ETH_ZERO = '0x0000000000000000000000000000000000000000';
-
-        const decimalsIn = input.token_in_decimals ?? 18;
-        const amtFloat   = parseFloat(input.amount_in);
-        if (isNaN(amtFloat) || amtFloat <= 0) return { error: 'Invalid amount_in' };
-        const amountIn   = BigInt(Math.round(amtFloat * Math.pow(10, decimalsIn))).toString();
-
-        const isEthIn  = input.token_in  === ETH_ZERO || input.token_in?.toLowerCase()  === 'eth';
-        const isEthOut = input.token_out === ETH_ZERO || input.token_out?.toLowerCase() === 'eth';
-        const tIn  = isEthIn  ? WETH : input.token_in;
-        const tOut = isEthOut ? WETH : input.token_out;
-
-        const a32 = a => a.replace('0x','').toLowerCase().padStart(64,'0');
-        const n32 = n => BigInt(n).toString(16).padStart(64,'0');
-
-        // quoteExactInputSingle on QuoterV2
-        const quoteSingle = async (ti, to, fee) => {
-          const data = '0xc6a5026a' + a32(ti) + a32(to) + n32(amountIn) + n32(fee) + n32(0);
-          const res = await rpc('eth_call', [{ to: QUOTER, data }, 'latest']);
-          if (!res || res === '0x' || res.length < 66) return null;
-          const out = BigInt('0x' + res.slice(2, 66));
-          return out > 0n ? out.toString() : null;
-        };
-
-        let bestOut = null;
-        for (const fee of [500, 3000, 10000, 100]) {
-          try {
-            const out = await quoteSingle(tIn, tOut, fee);
-            if (out && (!bestOut || BigInt(out) > BigInt(bestOut))) bestOut = out;
-          } catch {}
-        }
-
-        // 2-hop via WETH if no direct pool
-        if (!bestOut && tIn !== WETH && tOut !== WETH) {
-          for (const f1 of [500, 3000]) {
-            for (const f2 of [500, 3000]) {
-              try {
-                const path =
-                  tIn.replace('0x','').toLowerCase() + f1.toString(16).padStart(6,'0') +
-                  WETH.replace('0x','').toLowerCase() + f2.toString(16).padStart(6,'0') +
-                  tOut.replace('0x','').toLowerCase();
-                const data = '0xcdca1753' +
-                  '0000000000000000000000000000000000000000000000000000000000000040' +
-                  n32(amountIn) +
-                  '0000000000000000000000000000000000000000000000000000000000000042' +
-                  path.padEnd(Math.ceil(66/32)*64,'0');
-                const res = await rpc('eth_call', [{ to: QUOTER, data }, 'latest']);
-                if (res && res !== '0x' && res.length >= 66) {
-                  const out = BigInt('0x' + res.slice(2, 66));
-                  if (out > 0n && (!bestOut || out > BigInt(bestOut))) bestOut = out.toString();
-                }
-              } catch {}
-            }
-          }
-        }
-
-        if (!bestOut) return { error: 'No Uniswap V3 liquidity found for this token pair on Base.' };
-        return {
-          token_in: input.token_in, token_out: input.token_out, amount_in: input.amount_in,
-          amount_out_raw: bestOut,
-          note: 'amount_out_raw in smallest unit. USDC=6 decimals, ETH/WETH=18.',
-          source: 'Uniswap V3', chain: 'Base'
-        };
-      }
-      case 'moonwell_markets': {
-        const url = input.asset
-          ? `https://api.moonwell.fi/v1/markets/${input.asset.toUpperCase()}?chain=base`
-          : 'https://api.moonwell.fi/v1/markets?chain=base';
-        const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
-        if (!r.ok) return { error: `Moonwell API error: ${r.status}` };
-        const data = await r.json();
-        const markets = Array.isArray(data) ? data : (data.markets || [data]);
-        return {
-          markets: markets.slice(0, 15).map(m => ({
-            asset:          m.symbol || m.asset,
-            supply_apy:     m.supplyApy || m.supplyAPY,
-            borrow_apy:     m.borrowApy || m.borrowAPY,
-            total_supply:   m.totalSupply,
-            total_borrows:  m.totalBorrows,
-            liquidity:      m.liquidity,
-            price_usd:      m.underlyingPrice || m.price
-          })),
-          source: 'Moonwell',
-          chain: 'Base'
-        };
-      }
-      case 'moonwell_user_position': {
-        const r = await fetch(`https://api.moonwell.fi/v1/positions/${input.wallet_address}?chain=base`, {
-          signal: AbortSignal.timeout(8000)
-        });
-        if (!r.ok) return { error: `Moonwell API error: ${r.status}` };
-        const data = await r.json();
-        return { wallet: input.wallet_address, position: data, source: 'Moonwell', chain: 'Base' };
       }
       case 'base_erc20_info': {
         const c = chainOf(input);
@@ -657,192 +422,6 @@ async function executeTool(name, input) {
           }
         }
         return result;
-      }
-      case 'uniswap_prepare_swap': {
-        const WETH     = '0x4200000000000000000000000000000000000006';
-        const QUOTER   = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a';
-        const ROUTER   = '0x2626664c2603336E57B271c5C0b26F421741e481';
-        const ETH_ZERO = '0x0000000000000000000000000000000000000000';
-
-        const decimalsIn = input.token_in_decimals ?? 18;
-        const amtFloat   = parseFloat(input.amount_in);
-        if (isNaN(amtFloat) || amtFloat <= 0) return { error: 'Invalid amount_in' };
-        const amountIn   = BigInt(Math.round(amtFloat * Math.pow(10, decimalsIn))).toString();
-
-        const isEthIn  = input.token_in  === ETH_ZERO || input.token_in?.toLowerCase()  === 'eth';
-        const isEthOut = input.token_out === ETH_ZERO || input.token_out?.toLowerCase() === 'eth';
-        const tokenIn  = isEthIn  ? WETH : input.token_in;
-        const tokenOut = isEthOut ? WETH : input.token_out;
-
-        const a32 = a => a.replace('0x','').toLowerCase().padStart(64,'0');
-        const n32 = n => BigInt(n).toString(16).padStart(64,'0');
-
-        // Find best fee tier via QuoterV2
-        const quoteSingle = async (ti, to, fee) => {
-          const data = '0xc6a5026a' + a32(ti) + a32(to) + n32(amountIn) + n32(fee) + n32(0);
-          const res = await rpc('eth_call', [{ to: QUOTER, data }, 'latest']);
-          if (!res || res === '0x' || res.length < 66) return null;
-          const out = BigInt('0x' + res.slice(2, 66));
-          return out > 0n ? out.toString() : null;
-        };
-
-        let bestOut = null, bestFee = null, useHop = false, bestF1 = null, bestF2 = null;
-
-        for (const fee of [500, 3000, 10000, 100]) {
-          try {
-            const out = await quoteSingle(tokenIn, tokenOut, fee);
-            if (out && (!bestOut || BigInt(out) > BigInt(bestOut))) {
-              bestOut = out; bestFee = fee; useHop = false;
-            }
-          } catch {}
-        }
-
-        // 2-hop via WETH if no direct pool
-        if (!bestOut && tokenIn !== WETH && tokenOut !== WETH) {
-          for (const f1 of [500, 3000]) {
-            for (const f2 of [500, 3000]) {
-              try {
-                const path =
-                  tokenIn.replace('0x','').toLowerCase() + f1.toString(16).padStart(6,'0') +
-                  WETH.replace('0x','').toLowerCase()    + f2.toString(16).padStart(6,'0') +
-                  tokenOut.replace('0x','').toLowerCase();
-                const data = '0xcdca1753' +
-                  '0000000000000000000000000000000000000000000000000000000000000040' +
-                  n32(amountIn) +
-                  '0000000000000000000000000000000000000000000000000000000000000042' +
-                  path.padEnd(Math.ceil(66/32)*64,'0');
-                const res = await rpc('eth_call', [{ to: QUOTER, data }, 'latest']);
-                if (res && res !== '0x' && res.length >= 66) {
-                  const out = BigInt('0x' + res.slice(2, 66));
-                  if (out > 0n && (!bestOut || out > BigInt(bestOut))) {
-                    bestOut = out.toString(); useHop = true; bestF1 = f1; bestF2 = f2;
-                  }
-                }
-              } catch {}
-            }
-          }
-        }
-
-        if (!bestOut) return { error: 'No Uniswap V3 liquidity found for this token pair on Base.' };
-
-        const amountOutMin = (BigInt(bestOut) * 99n / 100n).toString();
-
-        // Build calldata for SwapRouter02
-        let calldata;
-        if (!useHop) {
-          // exactInputSingle (no deadline) — selector 0x04e45aaf
-          calldata = '0x04e45aaf' +
-            a32(tokenIn) + a32(tokenOut) + n32(bestFee) +
-            a32(input.wallet_address) +
-            n32(amountIn) + n32(amountOutMin) + n32(0);
-        } else {
-          // exactInput (no deadline) — selector 0xb858183f
-          const path =
-            tokenIn.replace('0x','').toLowerCase() + bestF1.toString(16).padStart(6,'0') +
-            WETH.replace('0x','').toLowerCase()    + bestF2.toString(16).padStart(6,'0') +
-            tokenOut.replace('0x','').toLowerCase();
-          calldata = '0xb858183f' +
-            '0000000000000000000000000000000000000000000000000000000000000020' +
-            '0000000000000000000000000000000000000000000000000000000000000080' +
-            a32(input.wallet_address) + n32(amountIn) + n32(amountOutMin) +
-            '0000000000000000000000000000000000000000000000000000000000000042' +
-            path.padEnd(Math.ceil(66/32)*64,'0');
-        }
-
-        const transactions = [];
-        if (!isEthIn) {
-          transactions.push({
-            to:      input.token_in,
-            data:    '0x095ea7b3' + ROUTER.replace('0x','').toLowerCase().padStart(64,'0') + 'f'.repeat(64),
-            value:   '0',
-            gas:     '100000',
-            chainId: 4663
-          });
-        }
-        transactions.push({
-          to:      ROUTER,
-          data:    calldata,
-          value:   isEthIn ? amountIn : '0',
-          gas:     useHop ? '350000' : '250000',
-          chainId: 4663
-        });
-
-        const tokenInLabel = isEthIn ? 'ETH' : input.token_in;
-        const txCount = transactions.length > 1 ? ' (2 txns: approve then swap — sign both)' : '';
-        return {
-          __action:       'sign_transaction',
-          protocol:       'Uniswap V3',
-          description:    `Swap ${input.amount_in} ${tokenInLabel} via Uniswap V3 (Base)${txCount}`,
-          transactions,
-          amount_out_raw: bestOut,
-          chain_id:       4663,
-          wallet:         input.wallet_address
-        };
-      }
-      case 'flaunch_prepare_launch': {
-        // Upload image to Flaunch IPFS first if it's a URL
-        let imageIpfs = input.image_url;
-        if (!imageIpfs.startsWith('Qm') && !imageIpfs.startsWith('baf')) {
-          // It's a URL, not an IPFS hash — Flaunch needs us to fetch & upload
-          const imgFetch = await fetch(input.image_url, { signal: AbortSignal.timeout(8000) });
-          if (!imgFetch.ok) return { error: 'Could not fetch image URL' };
-          const imgBuf    = await imgFetch.arrayBuffer();
-          const b64       = Buffer.from(imgBuf).toString('base64');
-          const mimeMatch = (await imgFetch.headers.get('content-type') || 'image/png');
-          const uploadR   = await fetch('https://mcp.flaunch.gg/v1/upload-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ base64Image: `data:${mimeMatch};base64,${b64}` }),
-            signal: AbortSignal.timeout(15000)
-          });
-          if (!uploadR.ok) return { error: `Flaunch image upload failed: ${uploadR.status}` };
-          const uploadData = await uploadR.json();
-          imageIpfs = uploadData.ipfsHash || uploadData.tokenUri || imageIpfs;
-        }
-        const launchPayload = {
-          name:           input.name,
-          symbol:         input.symbol.slice(0, 8).toUpperCase(),
-          description:    input.description,
-          imageIpfs,
-          creatorAddress: input.wallet_address,
-          ...(input.website_url  ? { websiteUrl:  input.website_url  } : {}),
-          ...(input.twitter_url  ? { twitterUrl:  input.twitter_url  } : {})
-        };
-        const lr = await fetch('https://mcp.flaunch.gg/v1/base/launch/prepare', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(launchPayload),
-          signal: AbortSignal.timeout(15000)
-        });
-        if (!lr.ok) { const t = await lr.text(); return { error: `Flaunch prepare failed: ${lr.status}`, detail: t.slice(0, 200) }; }
-        const launchData = await lr.json();
-        return {
-          __action:     'sign_transaction',
-          protocol:     'Flaunch',
-          description:  `Launch token ${input.name} (${input.symbol}) on Flaunch (Base)`,
-          transactions: Array.isArray(launchData) ? launchData : [launchData],
-          token_name:   input.name,
-          token_symbol: input.symbol,
-          chain_id:     4663,
-          wallet:       input.wallet_address
-        };
-      }
-      case 'moonwell_prepare_supply': {
-        const url = `https://api.moonwell.fi/v1/prepare/supply?chain=base&asset=${encodeURIComponent(input.asset.toUpperCase())}&amountDecimal=${input.amount}&from=${input.wallet_address}`;
-        const r   = await fetch(url, { signal: AbortSignal.timeout(8000) });
-        if (!r.ok) { const t = await r.text(); return { error: `Moonwell prepare failed: ${r.status}`, detail: t.slice(0, 200) }; }
-        const data = await r.json();
-        const txs  = data.data?.transactions || data.transactions || [];
-        return {
-          __action:     'sign_transaction',
-          protocol:     'Moonwell',
-          description:  `Supply ${input.amount} ${input.asset} to Moonwell on Base`,
-          transactions: txs,
-          asset:        input.asset,
-          amount:       input.amount,
-          chain_id:     4663,
-          wallet:       input.wallet_address
-        };
       }
       default:
         return { error: `Unknown tool: ${name}` };
@@ -1010,9 +589,8 @@ module.exports = async function handler(req, res) {
         model:      bodyObj.model,
         messages:   toAnthropicMessages(bodyObj.messages || []),
         max_tokens: bodyObj.max_tokens || 4096,
-        // Base-only DeFi write-actions (Flaunch/Uniswap/Moonwell) are not offered
-        // on Robinhood Chain — only web, GitHub, DexScreener, and onchain read tools.
-        tools:      ALL_TOOLS.filter(t => !/^(flaunch_|uniswap_|moonwell_)/.test(t.name)),
+        // Tools: web, GitHub, DexScreener, and X Layer onchain read tools.
+        tools:      ALL_TOOLS,
       };
       if (bodyObj.system)      body.system      = bodyObj.system;
       if (bodyObj.temperature) body.temperature = bodyObj.temperature;

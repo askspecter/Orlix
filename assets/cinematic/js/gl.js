@@ -50,10 +50,10 @@ void main(){
   st = rot(u_scroll * 0.38 - 0.04) * st;
 
   vec3 base    = vec3(0.012, 0.011, 0.012);
-  vec3 ember   = vec3(0.81, 0.96, 0.02);
-  vec3 emberHot= vec3(0.89, 1.0, 0.42);
-  vec3 viol    = vec3(0.20, 0.85, 0.45);
-  vec3 violHot = vec3(0.55, 1.0, 0.65);
+  vec3 ember   = vec3(0.62, 0.62, 0.64);
+  vec3 emberHot= vec3(0.92, 0.92, 0.95);
+  vec3 viol    = vec3(0.42, 0.42, 0.48);
+  vec3 violHot = vec3(0.78, 0.78, 0.84);
   vec3 tint    = mix(ember, viol, u_grade);
   vec3 tintHot = mix(emberHot, violHot, u_grade);
 

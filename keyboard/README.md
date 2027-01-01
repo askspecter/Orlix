@@ -14,7 +14,7 @@ orlix│ $PEPE  $0.0000071  ▲4.2%   ACTIVE   🚀 launch  │
 
 - **Backend:** `GET https://orlixai.xyz/api/keyboard?q=<ticker>` →
   `{ ok, found, token: { symbol, price, ch24, up, signal, insert, ... } }`.
-  Multi-chain (Base · Robinhood · Arbitrum) via DexScreener, with a deterministic
+  Multi-chain (X Layer) via DexScreener, with a deterministic
   risk **signal** (RISKY / WATCH / QUIET / ACTIVE) from liquidity + volume.
 - **Privacy:** no account, no analytics, `INTERNET` is the only permission. The
   keyboard only calls the API when the word under your cursor looks like a
