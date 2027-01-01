@@ -5,8 +5,8 @@
 import { prefersReducedMotion } from './utils.js';
 
 const BOOT_LINES = [
-  ['mount', '/dev/robinhood', 'ok'],
-  ['link', 'robinhood_chain', 'ok'],
+  ['mount', '/dev/xlayer', 'ok'],
+  ['link', 'xlayer', 'ok'],
   ['load', '19 frontier models', 'ok'],
   ['start', 'orlix-terminal', 'ok'],
   ['attach', 'aeon.framework', 'ok'],

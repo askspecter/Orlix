@@ -29,72 +29,72 @@ const ALLOWED_MODELS = new Set([
   'qwen3-coder', 'qwen3.7-plus', 'qwen3.6-flash',
 ]);
 
-// ── Tool definitions (Robinhood Chain onchain read tools) ───────────────────────────────
+// ── Tool definitions (X Layer onchain read tools) ───────────────────────────────
 const ALL_TOOLS = [
   {
     name: 'base_get_eth_balance',
-    description: 'Get the ETH balance of a wallet address on Robinhood Chain',
+    description: 'Get the native OKB balance of a wallet address on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         address: { type: 'string', description: 'Ethereum wallet address (0x...)' },
-        chain:   { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:   { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['address']
     }
   },
   {
     name: 'base_get_gas_price',
-    description: 'Get the current gas price in gwei on Robinhood Chain',
+    description: 'Get the current gas price in gwei on X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
   {
     name: 'base_get_transaction',
-    description: 'Get details of a transaction by its hash on Robinhood Chain',
+    description: 'Get details of a transaction by its hash on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         tx_hash: { type: 'string', description: 'Transaction hash (0x...)' },
-        chain:   { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:   { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['tx_hash']
     }
   },
   {
     name: 'base_get_latest_block',
-    description: 'Get the latest block information (tx count, gas usage) on Robinhood Chain',
+    description: 'Get the latest block information (tx count, gas usage) on X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
   {
     name: 'base_get_token_balance',
-    description: 'Get ERC20 token balance for a wallet address on Robinhood Chain',
+    description: 'Get ERC20 token balance for a wallet address on X Layer',
     input_schema: {
       type: 'object',
       properties: {
         wallet_address: { type: 'string', description: 'Wallet address to check' },
         token_address:  { type: 'string', description: 'ERC20 token contract address on the selected chain' },
-        chain:          { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:          { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['wallet_address', 'token_address']
     }
   },
   {
     name: 'base_get_network_info',
-    description: 'Get general network info (chain ID, latest block, gas price) for Robinhood Chain',
+    description: 'Get general network info (chain ID, latest block, gas price) for X Layer',
     input_schema: {
       type: 'object',
       properties: {
-        chain: { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain: { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       }
     }
   },
@@ -135,7 +135,7 @@ const ALL_TOOLS = [
   },
   {
     name: 'dexscreener_search',
-    description: 'Search for tokens on DexScreener by name or symbol. Returns price, liquidity, volume, and market data on Robinhood Chain.',
+    description: 'Search for tokens on DexScreener by name or symbol. Returns price, liquidity, volume, and market data on X Layer.',
     input_schema: {
       type: 'object',
       properties: {
@@ -146,7 +146,7 @@ const ALL_TOOLS = [
   },
   {
     name: 'dexscreener_token',
-    description: 'Get full market data for a specific token on Robinhood Chain: price, liquidity, volume, price changes 1h/6h/24h, buy/sell txns, market cap, FDV',
+    description: 'Get full market data for a specific token on X Layer: price, liquidity, volume, price changes 1h/6h/24h, buy/sell txns, market cap, FDV',
     input_schema: {
       type: 'object',
       properties: {
@@ -212,13 +212,13 @@ const ALL_TOOLS = [
   },
   {
     name: 'base_erc20_info',
-    description: 'Get ERC20 token details on Robinhood Chain: name, symbol, decimals, total supply. Optionally check a wallet\'s balance of that token.',
+    description: 'Get ERC20 token details on X Layer: name, symbol, decimals, total supply. Optionally check a wallet\'s balance of that token.',
     input_schema: {
       type: 'object',
       properties: {
         token_address:  { type: 'string', description: 'ERC20 token contract address (0x...)' },
         wallet_address: { type: 'string', description: 'Optional: wallet address to check token balance for' },
-        chain:          { type: 'string', enum: ['robinhood'], description: 'Which chain to query — Robinhood Chain (chain ID 4663)' }
+        chain:          { type: 'string', enum: ['xlayer'], description: 'Which chain to query — X Layer (chain ID 196)' }
       },
       required: ['token_address']
     }
@@ -271,19 +271,19 @@ const ALL_TOOLS = [
 ];
 
 // ── Base MCP tool executor ────────────────────────────────────────────────────
-const ROBINHOOD_RPC = 'https://rpc.mainnet.chain.robinhood.com/';
+const XLAYER_RPC = 'https://rpc.xlayer.tech';
 
 // DexScreener chains Orlix surfaces in analytics/search.
-const SUPPORTED_CHAINS = new Set(['robinhood']);
-const CHAIN_LABELS = { robinhood: 'Robinhood Chain' };
+const SUPPORTED_CHAINS = new Set(['xlayer']);
+const CHAIN_LABELS = { xlayer: 'X Layer' };
 
-// Onchain read tools (balance/gas/tx/block) target Robinhood Chain.
+// Onchain read tools (balance/gas/tx/block) target X Layer.
 const CHAINS = {
-  robinhood: { id: 4663,  name: 'Robinhood Chain', rpc: ROBINHOOD_RPC, explorer: 'https://robinhoodchain.blockscout.com', bridge: null },
+  xlayer: { id: 196,  name: 'X Layer', rpc: XLAYER_RPC, explorer: 'https://www.oklink.com/xlayer', bridge: null },
 };
-function chainOf(input) { return CHAINS[(input && input.chain) || 'robinhood'] || CHAINS.robinhood; }
+function chainOf(input) { return CHAINS[(input && input.chain) || 'xlayer'] || CHAINS.xlayer; }
 
-async function rpc(method, params = [], url = ROBINHOOD_RPC) {
+async function rpc(method, params = [], url = XLAYER_RPC) {
   const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -301,8 +301,8 @@ async function executeTool(name, input) {
       case 'base_get_eth_balance': {
         const c = chainOf(input);
         const hex = await rpc('eth_getBalance', [input.address, 'latest'], c.rpc);
-        const eth = (parseInt(hex, 16) / 1e18).toFixed(8);
-        return { address: input.address, balance_eth: eth, network: c.name, chain_id: c.id };
+        const okb = (parseInt(hex, 16) / 1e18).toFixed(8);
+        return { address: input.address, balance_okb: okb, network: c.name, chain_id: c.id };
       }
       case 'base_get_gas_price': {
         const c = chainOf(input);
@@ -445,9 +445,9 @@ async function executeTool(name, input) {
             price_change_24h: p.priceChange?.h24,
             market_cap:       p.marketCap,
             pair_url:         p.url,
-            chain:            CHAIN_LABELS[p.chainId] || 'Robinhood Chain',
+            chain:            CHAIN_LABELS[p.chainId] || 'X Layer',
           }));
-        return { query: input.query, results: pairs, chains: ['Robinhood Chain'], source: 'DexScreener' };
+        return { query: input.query, results: pairs, chains: ['X Layer'], source: 'DexScreener' };
       }
       case 'dexscreener_token': {
         const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${input.address}`, {
@@ -456,7 +456,7 @@ async function executeTool(name, input) {
         if (!r.ok) return { error: `DexScreener error: ${r.status}` };
         const data = await r.json();
         const supported = (data.pairs || []).filter(p => SUPPORTED_CHAINS.has(p.chainId));
-        if (!supported.length) return { error: 'Token not found on Robinhood Chain', address: input.address };
+        if (!supported.length) return { error: 'Token not found on X Layer', address: input.address };
         const best = supported.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
         const age  = best.pairCreatedAt ? Math.floor((Date.now() - best.pairCreatedAt) / 86400000) + ' days' : null;
         const buys = best.txns?.h24?.buys || 0;
@@ -481,7 +481,7 @@ async function executeTool(name, input) {
           dex:              best.dexId,
           pair_age:         age,
           pair_url:         best.url,
-          chain:            CHAIN_LABELS[best.chainId] || 'Robinhood Chain'
+          chain:            CHAIN_LABELS[best.chainId] || 'X Layer'
         };
       }
       case 'flaunch_new_tokens': {
@@ -756,7 +756,7 @@ async function executeTool(name, input) {
             data:    '0x095ea7b3' + ROUTER.replace('0x','').toLowerCase().padStart(64,'0') + 'f'.repeat(64),
             value:   '0',
             gas:     '100000',
-            chainId: 4663
+            chainId: 196
           });
         }
         transactions.push({
@@ -764,7 +764,7 @@ async function executeTool(name, input) {
           data:    calldata,
           value:   isEthIn ? amountIn : '0',
           gas:     useHop ? '350000' : '250000',
-          chainId: 4663
+          chainId: 196
         });
 
         const tokenInLabel = isEthIn ? 'ETH' : input.token_in;
@@ -775,7 +775,7 @@ async function executeTool(name, input) {
           description:    `Swap ${input.amount_in} ${tokenInLabel} via Uniswap V3 (Base)${txCount}`,
           transactions,
           amount_out_raw: bestOut,
-          chain_id:       4663,
+          chain_id:       196,
           wallet:         input.wallet_address
         };
       }
@@ -823,7 +823,7 @@ async function executeTool(name, input) {
           transactions: Array.isArray(launchData) ? launchData : [launchData],
           token_name:   input.name,
           token_symbol: input.symbol,
-          chain_id:     4663,
+          chain_id:     196,
           wallet:       input.wallet_address
         };
       }
@@ -840,7 +840,7 @@ async function executeTool(name, input) {
           transactions: txs,
           asset:        input.asset,
           amount:       input.amount,
-          chain_id:     4663,
+          chain_id:     196,
           wallet:       input.wallet_address
         };
       }
@@ -1011,7 +1011,7 @@ module.exports = async function handler(req, res) {
         messages:   toAnthropicMessages(bodyObj.messages || []),
         max_tokens: bodyObj.max_tokens || 4096,
         // Base-only DeFi write-actions (Flaunch/Uniswap/Moonwell) are not offered
-        // on Robinhood Chain — only web, GitHub, DexScreener, and onchain read tools.
+        // on X Layer — only web, GitHub, DexScreener, and onchain read tools.
         tools:      ALL_TOOLS.filter(t => !/^(flaunch_|uniswap_|moonwell_)/.test(t.name)),
       };
       if (bodyObj.system)      body.system      = bodyObj.system;

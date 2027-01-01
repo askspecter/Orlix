@@ -1,8 +1,8 @@
-# Orlix — Robinhood Chain Intelligence Platform
+# Orlix — X Layer Intelligence Platform
 
-Orlix is an open-source, AI-powered analytics platform for **Robinhood Chain**. It provides
+Orlix is an open-source, AI-powered analytics platform for **X Layer**. It provides
 real-time on-chain data, token analytics, wallet monitoring, and a multi-model AI terminal —
-all running against Robinhood Chain (chain ID `4663`).
+all running against X Layer (chain ID `196`).
 
 **Live:** [orlix.xyz](https://orlix.xyz)
 
@@ -14,7 +14,7 @@ all running against Robinhood Chain (chain ID `4663`).
 
 | Page | URL | Description |
 |------|-----|-------------|
-| Home | `/` | Cinematic landing — the Orlix terminal, on Robinhood Chain |
+| Home | `/` | Cinematic landing — the Orlix terminal, on X Layer |
 | Dashboard | `/dashboard` | Classic overview — models, onchain reads, wallet monitor |
 | App | `/app` | AI terminal: chat, token analytics, wallet tracking, onchain reads |
 | API Docs | `/docs/api` | Documentation for the public API endpoints |
@@ -28,13 +28,13 @@ all running against Robinhood Chain (chain ID `4663`).
 All endpoints are deployed as Vercel serverless functions under `/api/`.
 
 #### Analytics
-- **`/api/search`** — Token search on Robinhood Chain (DexScreener)
+- **`/api/search`** — Token search on X Layer (DexScreener)
 - **`/api/token-search`** — Enhanced token lookup with metadata
 - **`/api/bankr-tokens`** — Token list from the Bankr ecosystem
 
 #### AI & Chat
 - **`/api/chat`** — Multi-model AI chat with live web, GitHub, DexScreener, and
-  Robinhood Chain onchain read tools (balances, gas, transactions, blocks, ERC-20 info)
+  X Layer onchain read tools (balances, gas, transactions, blocks, ERC-20 info)
 - **`/api/x402`** — x402 pay-per-use premium endpoints (chat, market)
 
 #### Utility
@@ -43,13 +43,13 @@ All endpoints are deployed as Vercel serverless functions under `/api/`.
 
 ---
 
-## Robinhood Chain
+## X Layer
 
-- **Chain ID:** `4663` (hex `0x1237`)
-- **RPC:** `https://rpc.mainnet.chain.robinhood.com/`
-- **Explorer:** `https://robinhoodchain.blockscout.com`
-- **Native currency:** ETH · **Type:** Arbitrum L2
-- **DexScreener chain id:** `robinhood`
+- **Chain ID:** `196` (hex `0xc4`)
+- **RPC:** `https://rpc.xlayer.tech`
+- **Explorer:** `https://www.oklink.com/xlayer`
+- **Native currency:** OKB · **Type:** OKX L2 (Polygon CDK zkEVM)
+- **DexScreener chain id:** `xlayer`
 
 ---
 

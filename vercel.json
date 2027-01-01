@@ -54,9 +54,6 @@
     },
     "api/aeon.js": {
       "maxDuration": 15
-    },
-    "api/launch.js": {
-      "maxDuration": 60
     }
   },
   "redirects": [
@@ -134,66 +131,6 @@
       "source": "/cotty.html",
       "destination": "/cotty",
       "permanent": true
-    },
-    {
-      "source": "/nft.html",
-      "destination": "/nft",
-      "permanent": true
-    },
-    {
-      "source": "/agents.html",
-      "destination": "/agents",
-      "permanent": true
-    },
-    {
-      "source": "/agent.html",
-      "destination": "/agent",
-      "permanent": true
-    },
-    {
-      "source": "/amm.html",
-      "destination": "/amm",
-      "permanent": true
-    },
-    {
-      "source": "/seed.html",
-      "destination": "/seed",
-      "permanent": true
-    },
-    {
-      "source": "/distributions.html",
-      "destination": "/distributions",
-      "permanent": true
-    },
-    {
-      "source": "/launcher.html",
-      "destination": "/launcher",
-      "permanent": true
-    },
-    {
-      "source": "/box.html",
-      "destination": "/box",
-      "permanent": true
-    },
-    {
-      "source": "/certificate.html",
-      "destination": "/certificate",
-      "permanent": true
-    },
-    {
-      "source": "/stock.html",
-      "destination": "/stock",
-      "permanent": true
-    },
-    {
-      "source": "/curve.html",
-      "destination": "/curve",
-      "permanent": true
-    },
-    {
-      "source": "/floor.html",
-      "destination": "/floor",
-      "permanent": true
     }
   ],
   "rewrites": [
@@ -260,66 +197,6 @@
     {
       "source": "/cotty",
       "destination": "/cotty.html"
-    },
-    {
-      "source": "/nft",
-      "destination": "/nft.html"
-    },
-    {
-      "source": "/mint",
-      "destination": "/nft.html"
-    },
-    {
-      "source": "/agents",
-      "destination": "/agents.html"
-    },
-    {
-      "source": "/agent",
-      "destination": "/agent.html"
-    },
-    {
-      "source": "/amm",
-      "destination": "/amm.html"
-    },
-    {
-      "source": "/trade",
-      "destination": "/amm.html"
-    },
-    {
-      "source": "/seed",
-      "destination": "/seed.html"
-    },
-    {
-      "source": "/distributions",
-      "destination": "/distributions.html"
-    },
-    {
-      "source": "/launcher",
-      "destination": "/launcher.html"
-    },
-    {
-      "source": "/box",
-      "destination": "/box.html"
-    },
-    {
-      "source": "/certificate",
-      "destination": "/certificate.html"
-    },
-    {
-      "source": "/cert",
-      "destination": "/certificate.html"
-    },
-    {
-      "source": "/stock",
-      "destination": "/stock.html"
-    },
-    {
-      "source": "/curve",
-      "destination": "/curve.html"
-    },
-    {
-      "source": "/floor",
-      "destination": "/launcher.html"
     }
   ]
 }

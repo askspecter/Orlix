@@ -20,7 +20,7 @@ const BASE_SEARCHES = [
 ];
 
 function validPair(p) {
-  return (p.chainId === 'robinhood') && !!p.baseToken?.address
+  return (p.chainId === 'xlayer') && !!p.baseToken?.address
     && !EXCLUDE.has((p.baseToken.symbol || '').toUpperCase())
     && (p.liquidity?.usd || 0) >= 5000;
 }
@@ -75,7 +75,7 @@ const marketHandler = async (req, res) => {
       try {
         const top3 = tokens.slice(0, 3);
         const totalVol = tokens.reduce((s, t) => s + t.volume24h, 0);
-        const prompt = `${tokens.length} active tokens on Robinhood Chain. Total 24h volume: $${(totalVol / 1e6).toFixed(1)}M. Top: ${top3.map(t => `$${t.symbol} (${t.priceChange24h != null ? (t.priceChange24h >= 0 ? '+' : '') + t.priceChange24h.toFixed(1) + '%' : '?'} 24h)`).join(', ')}. Write 2-3 sentences of live market commentary. Be specific. No emojis.`;
+        const prompt = `${tokens.length} active tokens on X Layer. Total 24h volume: $${(totalVol / 1e6).toFixed(1)}M. Top: ${top3.map(t => `$${t.symbol} (${t.priceChange24h != null ? (t.priceChange24h >= 0 ? '+' : '') + t.priceChange24h.toFixed(1) + '%' : '?'} 24h)`).join(', ')}. Write 2-3 sentences of live market commentary. Be specific. No emojis.`;
         const r = await fetch('https://llm.bankr.bot/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-API-Key': key, 'anthropic-version': '2023-06-01' },
@@ -102,11 +102,11 @@ const marketHandler = async (req, res) => {
 };
 
 // ── Wallet handler ───────────────────────────────────────────────────────────
-const ROBINHOOD_RPC       = 'https://rpc.mainnet.chain.robinhood.com/';
+const XLAYER_RPC       = 'https://rpc.xlayer.tech';
 const ORLIX_CONTRACT = '0x1eFdD871f052900D88E4DC2D49BcD32Bf77e333c';
 
 async function rpc(method, params = []) {
-  const r = await fetch(ROBINHOOD_RPC, {
+  const r = await fetch(XLAYER_RPC, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     signal: AbortSignal.timeout(8000),
@@ -143,7 +143,7 @@ const walletHandler = async (req, res) => {
     const llmKey = process.env.BANKR_LLM_KEY || '';
     if (tier.tier !== 'NONE' && llmKey) {
       try {
-        const prompt = `Wallet ${target} on Robinhood Chain: ${(Number(ethWei) / 1e18).toFixed(6)} ETH, ${orlixBalance} ORLIX (${walletTier.label}). Write a 2-sentence wallet profile. No emojis.`;
+        const prompt = `Wallet ${target} on X Layer: ${(Number(ethWei) / 1e18).toFixed(6)} OKB, ${orlixBalance} ORLIX (${walletTier.label}). Write a 2-sentence wallet profile. No emojis.`;
         const r = await fetch('https://llm.bankr.bot/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-API-Key': llmKey, 'anthropic-version': '2023-06-01' },
@@ -158,11 +158,11 @@ const walletHandler = async (req, res) => {
       address:  target,
       network:  { chainId: parseInt(chainIdHex, 16), latestBlock: parseInt(blockHex, 16), gasPriceGwei: (parseInt(gasPriceHex, 16) / 1e9).toFixed(4) },
       balances: {
-        eth:   { formatted: (Number(ethWei) / 1e18).toFixed(6) + ' ETH' },
+        eth:   { formatted: (Number(ethWei) / 1e18).toFixed(6) + ' OKB' },
         orlix: { formatted: orlixBalance + ' ORLIX', tier: walletTier.label },
       },
       aiSummary:   aiSummary || (tier.tier === 'NONE' ? 'Hold $ORLIX to unlock AI wallet analysis' : ''),
-      blockscout:   `https://robinhoodchain.blockscout.com/address/`,
+      blockscout:   `https://www.oklink.com/xlayer/address/`,
       timestamp:   new Date().toISOString(),
       poweredBy:   'Orlix AI — orlixai.xyz',
     }, tier));
@@ -174,7 +174,7 @@ const walletHandler = async (req, res) => {
 // ── Service registry ─────────────────────────────────────────────────────────
 const SERVICES = {
   chat:    { amountUsdc: 0.002, description: 'Orlix AI chat — 19 frontier models',                 handler: chatHandler   },
-  market:  { amountUsdc: 0.01,  description: 'Live Robinhood Chain market data — top tokens by volume', handler: marketHandler },
+  market:  { amountUsdc: 0.01,  description: 'Live X Layer market data — top tokens by volume', handler: marketHandler },
 };
 
 // Pre-wrap each service with its x402 guard

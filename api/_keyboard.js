@@ -18,7 +18,7 @@ const CORS = {
   'Content-Type': 'application/json',
 };
 
-const CHAINS = new Set(['robinhood']);
+const CHAINS = new Set(['xlayer']);
 
 function fmtUsd(n) {
   n = Number(n) || 0;
