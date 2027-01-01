@@ -131,6 +131,11 @@
       "source": "/cotty.html",
       "destination": "/cotty",
       "permanent": true
+    },
+    {
+      "source": "/launch.html",
+      "destination": "/launch",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -197,6 +202,10 @@
     {
       "source": "/cotty",
       "destination": "/cotty.html"
+    },
+    {
+      "source": "/launch",
+      "destination": "/launch.html"
     }
   ]
 }
