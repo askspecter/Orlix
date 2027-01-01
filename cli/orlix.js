@@ -20,11 +20,11 @@ const A = {
   bold:    '\x1b[1m',
   dim:     '\x1b[2m',
   // lime brand palette (matches the Orlix logo)
-  o1:      tc(228, 255,  84),  // green-hot    (top)
-  o2:      tc(207, 246,   5),  // lime
-  o3:      tc(184, 222,   5),  // lime         (mid)
-  o4:      tc(150, 182,   6),  // olive-green
-  o5:      tc(124, 148,   3),  // green-deep   (bottom)
+  o1:      tc(255,255,255),  // green-hot    (top)
+  o2:      tc(255,255,255),  // lime
+  o3:      tc(190,190,190),  // lime         (mid)
+  o4:      tc(150,150,150),  // olive-green
+  o5:      tc(106,106,106),  // green-deep   (bottom)
   // UI colors
   green:   '\x1b[92m',
   red:     '\x1b[91m',

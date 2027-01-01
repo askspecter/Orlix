@@ -3,6 +3,26 @@
 ## Project Overview
 Orlix is an AI-powered analytics platform for **X Layer** (OKX's L2, chain ID 196). Live at orlix.xyz.
 
+> **Rebrand (2027-01-01b) — Monochrome:** Owner replaced the lime-green identity with a
+> **monochrome black / white / silver-gray** system (matching a new minimalist logo + "ORLIX."
+> wordmark they provided). **No lime green anywhere** (`#CFF605` and its family are fully removed).
+> - Accent `#CFF605`→`#FFFFFF` (white); `--ember`/`--ember-hot`→white, `--violet`→gray `#a6a6ae`,
+>   `--ok`→gray `#d4d4d4` in `assets/cinematic/cinematic.css`. WebGL backdrop (`gl.js`) rim-light
+>   `vec3` flipped from green→silver/gray. Emerald success green, blue links, and stray yellow/orange
+>   accents also desaturated to gray. Reds kept (loss/down indicators only).
+> - `app.html`: the 3 **brand** terminal themes (`orlix` [default], `dark`, `noir-glass`) are now
+>   fully monochrome; the lime `.ascii-banner` "ORLIX" hero → white→gray ramp. The ~20 **famous
+>   opt-in editor-theme presets** (Dracula, Monokai, One Dark, …) are left authentic (they contained
+>   no lime after the sweep) — only their forced-lime `orange` slot was neutralized.
+> - `zero.html` terminal: lime removed; its other selectable theme hues (blue/purple/CRT) left as a
+>   feature.
+> - **Logo/icons replaced** with the owner-supplied mark (black `>_` broken-circle): `favicon.ico`,
+>   `icon-192/512.png`, `apple-touch-icon.png`, `orlix-logo.png`, `assets/nft/orlix-mark.png`
+>   (rendered black-on-white for crispness on any bg); `logo.svg` badge `#C6F135`→`#FFFFFF`.
+>   `orlix-wordmark.png` + `orlix-wordmark-light.png` replaced with the supplied "ORLIX." wordmark.
+> - Still TODO if owner wants 100% grayscale: the opt-in editor presets + small red/amber status
+>   accents still carry color (kept intentionally). Branch: `claude/orlix-logo-colors-update-f0jgxp`.
+
 > **Migration (2027-01-01) — Robinhood Chain → X Layer:** Orlix moved off **Robinhood Chain** to
 > **X Layer** (OKX L2). Owner's intent: launch on X Layer, remove every Robinhood Chain reference,
 > and drop the leftover token/NFT that lived on Robinhood. Because Orlix's contracts were deployed
