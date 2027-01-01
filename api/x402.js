@@ -1,22 +1,24 @@
 // x402 unified router — all paid endpoints in one serverless function
 // Route: GET|POST /api/x402?service=chat|market
 // Builder Code: bc_cxvityc7
+// Access is gated by the x402 micropayment (USDC) — no token-holding tier.
 
 const { withX402 }           = require('./_x402guard');
-const { getOrlixTier, withTier } = require('./_orlix-tier');
 
 // ── Existing core handlers ───────────────────────────────────────────────────
 const chatHandler    = require('./chat');
 
 // ── Market handler ───────────────────────────────────────────────────────────
-const EXCLUDE = new Set(['USDT','USDC','DAI','WETH','WBTC','CBETH','USDBC','USDB','EURC','RETH','STETH','WSTETH','ETH','FRAX']);
-const BASE_SEARCHES = [
+const EXCLUDE = new Set(['USDT','USDC','DAI','WETH','WBTC','CBETH','USDBC','USDB','EURC','RETH','STETH','WSTETH','ETH','OKB','WOKB','FRAX']);
+// Seed tickers used to discover active X Layer pairs via DexScreener search,
+// then filtered to chainId === 'xlayer' in validPair().
+const SEED_SEARCHES = [
   'BRETT','VIRTUAL','AERO','DEGEN','TOSHI','HIGHER','MOG','WELL','NORMIE','BASED',
   'MOCHI','TURBO','ODOS','ZORA','ENJOY','MFER','PRIME','MIGGLES','KEYCAT','BALD',
   'TYBG','HAM','ANDY','ANON','MOON','WEN','SEAM','FRENPET','MOXIE','BUILD',
   'CLANKER','TALENT','SMOL','PEPE','BONK','FLOKI','APE','WAIFU','BLUR','ENS',
   'AIXBT','VADER','LUNA','AGNT','BILLY','PURR','DOOMER','BASENJI','CHOMP','GIGA',
-  'COPE','WOJAK','PONKE','POPCAT','WIF','BOME','BNKR','BANKR','ORLIX',
+  'COPE','WOJAK','PONKE','POPCAT','WIF','BOME','BNKR','BANKR','OKB','OKX',
 ];
 
 function validPair(p) {
@@ -27,7 +29,7 @@ function validPair(p) {
 
 async function fetchTop(limit) {
   const results = await Promise.all(
-    BASE_SEARCHES.slice(0, 30).map(q =>
+    SEED_SEARCHES.slice(0, 30).map(q =>
       fetch(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(8000) })
         .then(r => r.ok ? r.json() : null).catch(() => null)
     )
@@ -58,7 +60,7 @@ async function fetchTop(limit) {
       buys24h:        p.txns?.h24?.buys  || 0,
       sells24h:       p.txns?.h24?.sells || 0,
       dexId:          p.dexId || 'unknown',
-      pairUrl:        p.url || `https://dexscreener.com/base/${p.baseToken.address}`,
+      pairUrl:        p.url || `https://dexscreener.com/xlayer/${p.baseToken.address}`,
     }));
 }
 
@@ -66,28 +68,25 @@ const marketHandler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  const tier   = await getOrlixTier((req.query?.wallet || '') || null);
-  const tokens = await fetchTop(Math.min(tier.results, 100));
+  const tokens = await fetchTop(100);
   let commentary = '';
-  if (tier.tier !== 'NONE') {
-    const key = process.env.BANKR_LLM_KEY || '';
-    if (key && tokens.length) {
-      try {
-        const top3 = tokens.slice(0, 3);
-        const totalVol = tokens.reduce((s, t) => s + t.volume24h, 0);
-        const prompt = `${tokens.length} active tokens on X Layer. Total 24h volume: $${(totalVol / 1e6).toFixed(1)}M. Top: ${top3.map(t => `$${t.symbol} (${t.priceChange24h != null ? (t.priceChange24h >= 0 ? '+' : '') + t.priceChange24h.toFixed(1) + '%' : '?'} 24h)`).join(', ')}. Write 2-3 sentences of live market commentary. Be specific. No emojis.`;
-        const r = await fetch('https://llm.bankr.bot/v1/messages', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-API-Key': key, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 200, system: 'You are a live crypto market analyst.', messages: [{ role: 'user', content: prompt }] }),
-          signal: AbortSignal.timeout(12000),
-        });
-        const d = await r.json();
-        commentary = d.content?.[0]?.text || '';
-      } catch { /* best effort */ }
-    }
+  const key = process.env.BANKR_LLM_KEY || '';
+  if (key && tokens.length) {
+    try {
+      const top3 = tokens.slice(0, 3);
+      const totalVol = tokens.reduce((s, t) => s + t.volume24h, 0);
+      const prompt = `${tokens.length} active tokens on X Layer. Total 24h volume: $${(totalVol / 1e6).toFixed(1)}M. Top: ${top3.map(t => `$${t.symbol} (${t.priceChange24h != null ? (t.priceChange24h >= 0 ? '+' : '') + t.priceChange24h.toFixed(1) + '%' : '?'} 24h)`).join(', ')}. Write 2-3 sentences of live market commentary. Be specific. No emojis.`;
+      const r = await fetch('https://llm.bankr.bot/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-Key': key, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 200, system: 'You are a live crypto market analyst.', messages: [{ role: 'user', content: prompt }] }),
+        signal: AbortSignal.timeout(12000),
+      });
+      const d = await r.json();
+      commentary = d.content?.[0]?.text || '';
+    } catch { /* best effort */ }
   }
-  return res.json(withTier({
+  return res.json({
     tokens,
     stats: {
       total:       tokens.length,
@@ -95,15 +94,14 @@ const marketHandler = async (req, res) => {
       gainers:     tokens.filter(t => (t.priceChange24h ?? 0) > 0).length,
       losers:      tokens.filter(t => (t.priceChange24h ?? 0) < 0).length,
     },
-    commentary: commentary || (tier.tier === 'NONE' ? 'Hold $ORLIX to unlock live AI market commentary' : ''),
+    commentary,
     timestamp: new Date().toISOString(),
     poweredBy: 'Orlix AI — orlixai.xyz',
-  }, tier));
+  });
 };
 
 // ── Wallet handler ───────────────────────────────────────────────────────────
-const XLAYER_RPC       = 'https://rpc.xlayer.tech';
-const ORLIX_CONTRACT = '0x1eFdD871f052900D88E4DC2D49BcD32Bf77e333c';
+const XLAYER_RPC = 'https://rpc.xlayer.tech';
 
 async function rpc(method, params = []) {
   const r = await fetch(XLAYER_RPC, {
@@ -121,29 +119,22 @@ const walletHandler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
   const target = ((req.query?.address || req.query?.wallet || '') + '').trim().toLowerCase();
-  const caller = ((req.query?.caller || target) + '').trim().toLowerCase();
   if (!target || !/^0x[0-9a-f]{40}$/i.test(target)) {
     return res.status(400).json({ error: 'address required', usage: 'GET /api/x402?service=wallet&address=0x...' });
   }
-  const tier = await getOrlixTier(caller || null);
   try {
-    const data = '0x70a08231' + target.replace('0x', '').padStart(64, '0');
-    const [ethHex, orlixHex, chainIdHex, blockHex, gasPriceHex] = await Promise.all([
+    const [ethHex, chainIdHex, blockHex, gasPriceHex] = await Promise.all([
       rpc('eth_getBalance',  [target, 'latest']),
-      rpc('eth_call', [{ to: ORLIX_CONTRACT, data }, 'latest']),
       rpc('eth_chainId', []),
       rpc('eth_blockNumber', []),
       rpc('eth_gasPrice', []),
     ]);
-    const ethWei       = BigInt(ethHex || '0x0');
-    const orlixWei     = BigInt(orlixHex && orlixHex !== '0x' ? orlixHex : '0');
-    const orlixBalance = (Number(orlixWei) / 1e18).toLocaleString(undefined, { maximumFractionDigits: 0 });
-    const walletTier   = await getOrlixTier(target);
+    const ethWei = BigInt(ethHex || '0x0');
     let aiSummary = '';
     const llmKey = process.env.BANKR_LLM_KEY || '';
-    if (tier.tier !== 'NONE' && llmKey) {
+    if (llmKey) {
       try {
-        const prompt = `Wallet ${target} on X Layer: ${(Number(ethWei) / 1e18).toFixed(6)} OKB, ${orlixBalance} ORLIX (${walletTier.label}). Write a 2-sentence wallet profile. No emojis.`;
+        const prompt = `Wallet ${target} on X Layer holds ${(Number(ethWei) / 1e18).toFixed(6)} OKB. Write a 2-sentence wallet profile. No emojis.`;
         const r = await fetch('https://llm.bankr.bot/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-API-Key': llmKey, 'anthropic-version': '2023-06-01' },
@@ -154,18 +145,17 @@ const walletHandler = async (req, res) => {
         aiSummary = d.content?.[0]?.text || '';
       } catch { /* best effort */ }
     }
-    return res.json(withTier({
+    return res.json({
       address:  target,
       network:  { chainId: parseInt(chainIdHex, 16), latestBlock: parseInt(blockHex, 16), gasPriceGwei: (parseInt(gasPriceHex, 16) / 1e9).toFixed(4) },
       balances: {
-        eth:   { formatted: (Number(ethWei) / 1e18).toFixed(6) + ' OKB' },
-        orlix: { formatted: orlixBalance + ' ORLIX', tier: walletTier.label },
+        okb: { formatted: (Number(ethWei) / 1e18).toFixed(6) + ' OKB' },
       },
-      aiSummary:   aiSummary || (tier.tier === 'NONE' ? 'Hold $ORLIX to unlock AI wallet analysis' : ''),
-      blockscout:   `https://www.oklink.com/xlayer/address/`,
-      timestamp:   new Date().toISOString(),
-      poweredBy:   'Orlix AI — orlixai.xyz',
-    }, tier));
+      aiSummary,
+      explorer:  `https://www.oklink.com/xlayer/address/${target}`,
+      timestamp: new Date().toISOString(),
+      poweredBy: 'Orlix AI — orlixai.xyz',
+    });
   } catch (e) {
     return res.status(502).json({ error: 'Service temporarily unavailable.' });
   }
@@ -173,9 +163,11 @@ const walletHandler = async (req, res) => {
 
 // ── Service registry ─────────────────────────────────────────────────────────
 const SERVICES = {
-  chat:    { amountUsdc: 0.002, description: 'Orlix AI chat — 19 frontier models',                 handler: chatHandler   },
+  chat:    { amountUsdc: 0.002, description: 'Orlix AI chat — 19 frontier models',            handler: chatHandler   },
   market:  { amountUsdc: 0.01,  description: 'Live X Layer market data — top tokens by volume', handler: marketHandler },
 };
+// walletHandler is defined above and kept dormant (not registered), matching prior behavior.
+void walletHandler;
 
 // Pre-wrap each service with its x402 guard
 const guarded = {};
@@ -199,7 +191,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({
       error:     service ? `Unknown service: ${service}` : 'service query param required',
       available: Object.keys(SERVICES),
-      usage:     'GET /api/x402?service=analyze&address=0x...',
+      usage:     'GET /api/x402?service=market&address=0x...',
       prices:    Object.fromEntries(Object.entries(SERVICES).map(([k, v]) => [k, `$${v.amountUsdc} USDC`])),
       builderCode: 'bc_cxvityc7',
     });
