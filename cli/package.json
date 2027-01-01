@@ -1,7 +1,7 @@
 {
   "name": "orlix",
   "version": "1.0.0",
-  "description": "Orlix AI — Base Chain Intelligence CLI",
+  "description": "Orlix AI — X Layer Intelligence CLI",
   "bin": {
     "orlix": "./orlix.js"
   },
@@ -10,7 +10,7 @@
   "engines": {
     "node": ">=16"
   },
-  "keywords": ["base", "crypto", "cli", "token", "analytics", "b20", "orlix"],
+  "keywords": ["xlayer", "crypto", "cli", "token", "analytics", "okx", "orlix"],
   "repository": {
     "type": "git",
     "url": "https://github.com/tylerbroqs/orlixai"

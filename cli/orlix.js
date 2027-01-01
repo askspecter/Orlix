@@ -2,7 +2,7 @@
 'use strict';
 
 // ─────────────────────────────────────────────────────────────
-//  ORLIX CLI — Base Chain Intelligence
+//  ORLIX CLI — X Layer Intelligence
 //  Zero external dependencies. Pure Node.js.
 //  Usage: node orlix.js <command> [args] [--flags]
 // ─────────────────────────────────────────────────────────────
@@ -19,12 +19,12 @@ const A = {
   reset:   '\x1b[0m',
   bold:    '\x1b[1m',
   dim:     '\x1b[2m',
-  // orange brand palette
-  o1:      tc(255, 214,  60),  // yellow-gold  (top)
-  o2:      tc(255, 178,   0),  // amber
-  o3:      tc(255, 140,   0),  // orange       (mid)
-  o4:      tc(255,  98,   0),  // deep orange
-  o5:      tc(220,  70,   0),  // burnt orange (bottom)
+  // lime brand palette (matches the Orlix logo)
+  o1:      tc(228, 255,  84),  // green-hot    (top)
+  o2:      tc(207, 246,   5),  // lime
+  o3:      tc(184, 222,   5),  // lime         (mid)
+  o4:      tc(150, 182,   6),  // olive-green
+  o5:      tc(124, 148,   3),  // green-deep   (bottom)
   // UI colors
   green:   '\x1b[92m',
   red:     '\x1b[91m',
@@ -36,9 +36,9 @@ const A = {
 };
 
 // short helpers
-const or = s => `${A.o3}${A.bold}${s}${A.reset}`;   // orange (primary brand)
+const or = s => `${A.o3}${A.bold}${s}${A.reset}`;   // lime (primary brand)
 const b  = s => `${A.bold}${s}${A.reset}`;
-const cy = s => `${A.o2}${s}${A.reset}`;             // cyan → amber for values
+const cy = s => `${A.o2}${s}${A.reset}`;             // lime for values
 const gr = s => `${A.green}${s}${A.reset}`;
 const re = s => `${A.red}${s}${A.reset}`;
 const ye = s => `${A.yellow}${s}${A.reset}`;
@@ -55,7 +55,7 @@ function stripAnsi(s) {
 // ── Banner ─────────────────────────────────────────────────────
 function banner() {
   process.stdout.write('\n');
-  // 6-row gradient: yellow-gold → amber → orange → deep orange → burnt
+  // 6-row gradient: green-hot → lime → olive → green-deep
   const rows = [A.o1, A.o1, A.o2, A.o3, A.o4, A.o5];
   const art = [
     ' ██████╗ ██████╗ ██╗     ██╗██╗  ██╗',
@@ -67,7 +67,7 @@ function banner() {
   ];
   art.forEach((l, i) => console.log(`  ${rows[i]}${A.bold}${l}${A.reset}`));
   console.log(`  ${dm('─'.repeat(38))}`);
-  console.log(`  ${dm('Base Chain Intelligence')}  ${A.o3}●${A.reset}  ${dm('orlix.xyz')}`);
+  console.log(`  ${dm('X Layer Intelligence')}  ${A.o3}●${A.reset}  ${dm('orlix.xyz')}`);
   console.log();
 }
 
@@ -292,94 +292,86 @@ async function cmdPing() {
 async function cmdAnalyze(token, opts) {
   banner();
   if (!token) {
-    console.log(`  ${re('✗')} Specify a contract address or ticker\n`);
-    console.log(`  ${dm('Example:')} ${bl('orlix analyze')} ${ye('0x833589fCD6eDb6E08f4c7C32D4f71b54bdA0291')}`);
-    console.log(`  ${dm('Example:')} ${bl('orlix analyze')} ${ye('$ORLIX')}\n`);
+    console.log(`  ${re('\u2717')} Specify a contract address or ticker\n`);
+    console.log(`  ${dm('Example:')} ${bl('orlix analyze')} ${ye('0x...')}`);
+    console.log(`  ${dm('Example:')} ${bl('orlix analyze')} ${ye('$OKB')}\n`);
     process.exit(1);
   }
 
-  const isCA = /^0x[0-9a-fA-F]{40}$/i.test(token.trim());
+  const isCA  = /^0x[0-9a-fA-F]{40}$/i.test(token.trim());
+  const query = token.trim().replace(/^\$/, '');
 
-  let address = isCA ? token.trim() : null;
-
-  // Resolve ticker → address via token-search
-  if (!address) {
-    const query = token.replace(/^\$/, '');
-    spin(`Resolving ${ye('$' + query.toUpperCase())}...`);
-    try {
-      const { data } = await fetch('/token-search', { q: query });
+  spin(`Analyzing ${ye('$' + query.toUpperCase())}...`);
+  let tkn;
+  try {
+    const { data } = await fetch('/token-search', { q: query });
+    const tokens = data.tokens || [];
+    if (!tokens.length) {
       unspin();
-      const tokens = data.tokens || [];
-      if (!tokens.length) {
-        console.log(`  ${re('✗')} No token found for "${query}" on Base\n`);
-        process.exit(1);
-      }
-      const match = tokens.find(t => t.symbol?.toUpperCase() === query.toUpperCase()) || tokens[0];
-      address = match.address;
-    } catch (e) {
-      unspin();
-      console.log(`  ${re('✗')} ${e.message}\n`);
+      console.log(`  ${re('\u2717')} No token found for "${query}" on X Layer\n`);
       process.exit(1);
     }
-  }
-
-  spin(`Analyzing ${cy(address.slice(0, 8) + '...' + address.slice(-6))}...`);
-  try {
-    const { data } = await fetch('/analyze', { address });
+    tkn = isCA
+      ? (tokens.find(t => t.address?.toLowerCase() === token.trim().toLowerCase()) || tokens[0])
+      : (tokens.find(t => t.symbol?.toUpperCase() === query.toUpperCase()) || tokens[0]);
     unspin();
-
-    if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
-    if (data.error) { console.log(`  ${re('✗')} ${data.error}\n`); process.exit(1); }
-
-    const t  = data.tokenInfo  || {};
-    const dx = data.dexInfo    || {};
-    const ai = data.analysis   || '';
-
-    // Header
-    console.log(`  ${wh(t.name || 'Unknown Token')}  ${ye('$' + (t.symbol || '?'))}  ${dm('on Base')}`);
-    console.log(divider());
-
-    // Price block
-    console.log(row('Price',     `${fmtPrice(dx.priceUsd)}  ${fmtChange(dx.priceChange24h)}  ${dm('24h')}`));
-    console.log(row('',          `${fmtChange(dx.priceChange1h)} ${dm('1h')}  ${fmtChange(dx.priceChange6h)} ${dm('6h')}`));
-    console.log(row('Market Cap', fmtUsd(dx.marketCap || dx.fdv)));
-    console.log(row('Liquidity',  fmtUsd(dx.liquidityUsd)));
-
-    // Volume block
-    console.log(divider());
-    console.log(row('Volume 1h',  fmtUsd(dx.volume1h)));
-    console.log(row('Volume 6h',  fmtUsd(dx.volume6h)));
-    console.log(row('Volume 24h', fmtUsd(dx.volume24h)));
-
-    // Buy/sell
-    const buys  = dx.buys24h  || 0;
-    const sells = dx.sells24h || 0;
-    if (buys + sells > 0) {
-      console.log(divider());
-      console.log(`  ${buyBar(buys, sells)}`);
-    }
-
-    // Contract
-    console.log(divider());
-    console.log(row('Contract', dm(address)));
-    console.log(row('Total Supply', dm(t.totalSupply || 'N/A')));
-    if (dx.pairUrl) console.log(row('DexScreener', dm(dx.pairUrl)));
-
-    // AI analysis
-    if (ai) {
-      console.log(divider());
-      console.log(`\n${renderMarkdown(ai)}`);
-    }
-
-    console.log();
-    console.log(divider());
-    console.log(`  ${dm('Data: DexScreener + Base RPC + Orlix AI  ·  ' + new Date(data.timestamp || Date.now()).toLocaleTimeString())}`);
-
   } catch (e) {
     unspin();
-    console.log(`  ${re('✗')} ${e.message}\n`);
+    console.log(`  ${re('\u2717')} ${e.message}\n`);
     process.exit(1);
   }
+
+  if (opts.json) { console.log(JSON.stringify(tkn, null, 2)); return; }
+
+  const address = tkn.address || '';
+
+  // Header
+  console.log(`  ${wh(tkn.name || 'Unknown Token')}  ${ye('$' + (tkn.symbol || '?'))}  ${dm('on X Layer')}`);
+  console.log(divider());
+
+  // Price block
+  console.log(row('Price',      `${fmtPrice(tkn.priceUsd)}  ${fmtChange(tkn.priceChange24h)}  ${dm('24h')}`));
+  console.log(row('',           `${fmtChange(tkn.priceChange1h)} ${dm('1h')}  ${fmtChange(tkn.priceChange6h)} ${dm('6h')}`));
+  console.log(row('Market Cap', fmtUsd(tkn.marketCap || tkn.fdv)));
+  console.log(row('Liquidity',  fmtUsd(tkn.liquidity)));
+
+  // Volume block
+  console.log(divider());
+  console.log(row('Volume 1h',  fmtUsd(tkn.volume1h)));
+  console.log(row('Volume 6h',  fmtUsd(tkn.volume6h)));
+  console.log(row('Volume 24h', fmtUsd(tkn.volume24h)));
+
+  // Buy/sell
+  const buys  = tkn.buys24h  || 0;
+  const sells = tkn.sells24h || 0;
+  if (buys + sells > 0) {
+    console.log(divider());
+    console.log(`  ${buyBar(buys, sells)}`);
+  }
+
+  // Contract
+  console.log(divider());
+  console.log(row('Contract', dm(address)));
+  if (tkn.pairUrl) console.log(row('DexScreener', dm(tkn.pairUrl)));
+
+  // AI verdict via /api/chat
+  try {
+    spin('Orlix AI analyzing...');
+    const prompt = `Give a concise analysis and risk verdict for the X Layer token $${tkn.symbol} (${address}). ` +
+      `Price $${tkn.priceUsd}, 24h change ${tkn.priceChange24h}%, liquidity $${tkn.liquidity}, 24h volume $${tkn.volume24h}. ` +
+      `3-4 sentences. No emojis.`;
+    let out = '';
+    await streamChat({ messages: [{ role: 'user', content: prompt }], model: 'claude-haiku-4-5-20251001' }, t => { out += t; });
+    unspin();
+    if (out) {
+      console.log(divider());
+      console.log(`\n${renderMarkdown(out)}`);
+    }
+  } catch { unspin(); }
+
+  console.log();
+  console.log(divider());
+  console.log(`  ${dm('Data: DexScreener + X Layer + Orlix AI  \u00b7  ' + new Date().toLocaleTimeString())}`);
   console.log();
 }
 
@@ -388,7 +380,7 @@ async function cmdSearch(query, opts) {
   banner();
   if (!query) {
     console.log(`  ${re('✗')} Specify a search query\n`);
-    console.log(`  ${dm('Example:')} ${bl('orlix search')} ${ye('aerodrome')}\n`);
+    console.log(`  ${dm('Example:')} ${bl('orlix search')} ${ye('meme')}\n`);
     process.exit(1);
   }
 
@@ -402,7 +394,7 @@ async function cmdSearch(query, opts) {
 
     const tokens = data.tokens || [];
     if (tokens.length) {
-      console.log(`  ${gr('✓')} ${b(String(tokens.length))} ${dm('token' + (tokens.length !== 1 ? 's' : '') + ' on Base matching')} ${cy(query)}\n`);
+      console.log(`  ${gr('✓')} ${b(String(tokens.length))} ${dm('token' + (tokens.length !== 1 ? 's' : '') + ' on X Layer matching')} ${cy(query)}\n`);
 
       tokens.slice(0, 10).forEach((t, i) => {
         const num  = dm(String(i + 1).padStart(2) + '.');
@@ -426,7 +418,7 @@ async function cmdSearch(query, opts) {
     // No tokens found — fall back to web search
     console.log(`  ${dm('No tokens found — searching web...')}`);
     spin(`Web search for "${query}"...`);
-    const ws = await fetch('/search', { q: query + ' Base crypto token' });
+    const ws = await fetch('/search', { q: query + ' X Layer crypto token' });
     unspin();
 
     const results = ws.data.results || [];
@@ -450,126 +442,12 @@ async function cmdSearch(query, opts) {
   }
 }
 
-// b20 [tokens] [--network mainnet|sepolia|vibenet]
-async function cmdB20(sub, opts) {
-  banner();
-
-  if (sub === 'tokens') {
-    const network = opts.network || 'mainnet';
-    const netLabel = network === 'vibenet' ? mg('Vibenet') : network === 'sepolia' ? ye('Sepolia') : bl('Mainnet');
-    spin(`Fetching B20 tokens on ${network}...`);
-    try {
-      const { data } = await fetch('/b20-tokens', { network });
-      unspin();
-
-      if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
-
-      console.log(`  ${b('B20 Tokens')}  ${netLabel}\n`);
-
-      const tokens = data.tokens || [];
-      if (!tokens.length) {
-        const msg = data.message || 'No B20 tokens deployed yet';
-        console.log(`  ${ye('○')} ${dm(msg)}\n`);
-        if (data.testnets) {
-          data.testnets.forEach(n => {
-            console.log(`  ${bl('●')} ${b(n.name)}  ${dm(n.explorer || '')}`);
-          });
-          console.log();
-        }
-      } else {
-        tokens.forEach((t, i) => {
-          const num     = dm(String(i + 1).padStart(2) + '.');
-          const name    = b(t.name || 'Unknown');
-          const sym     = ye('$' + (t.symbol || '?'));
-          const variant = t.variant === 'stablecoin' ? cy('stablecoin') : dm('asset');
-          const addr    = dm(t.address ? t.address.slice(0, 10) + '...' : '');
-          const supply  = t.supply ? dm('supply ' + Number(t.supply).toLocaleString()) : '';
-          console.log(`  ${num} ${name} ${sym}  ${variant}  ${supply}`);
-          if (addr) console.log(`     ${addr}`);
-          console.log();
-        });
-      }
-
-      console.log(divider());
-      console.log(`  ${dm('orlix b20 tokens --network sepolia|vibenet')}`);
-
-    } catch (e) {
-      unspin();
-      console.log(`  ${re('✗')} ${e.message}\n`);
-      process.exit(1);
-    }
-
-  } else {
-    // b20 info
-    spin('Loading B20 standard info...');
-    try {
-      const { data } = await fetch('/b20', { action: 'info' });
-      unspin();
-
-      if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
-
-      console.log(`  ${bl('B20')} ${b('Token Standard')}  ${dm('Beryl Upgrade · Base')}`);
-      console.log(divider());
-
-      const mainnet = data.mainnetLive;
-      console.log(row('Mainnet', mainnet ? gr('● Active') : ye('⏳ Pending activation')));
-      if (data.mainnetNote) console.log(`  ${dm('  ' + data.mainnetNote)}`);
-      console.log();
-
-      if (data.testnets?.length) {
-        console.log(`  ${wh('Live Testnets')}`);
-        data.testnets.forEach(n => {
-          const label = n.chainId === 84538453 ? mg(n.name) : ye(n.name);
-          console.log(`  ${bl('●')} ${b(n.name)}  ${dm('Chain ID ' + n.chainId)}`);
-          if (n.rpc)    console.log(row('  RPC',    dm(n.rpc)));
-          if (n.faucet) console.log(row('  Faucet', cy(n.faucet)));
-          console.log();
-        });
-      }
-
-      if (data.variants?.length) {
-        console.log(`  ${wh('Variants')}`);
-        data.variants.forEach(v => {
-          console.log(`  ${bl('▸')} ${b(v.name)}  ${dm(v.description)}`);
-          if (v.useCases?.length) {
-            v.useCases.forEach(u => console.log(`    ${dm('·')} ${A.gray}${u}${A.reset}`));
-          }
-          console.log();
-        });
-      }
-
-      if (data.features?.length) {
-        console.log(`  ${wh('Features')}`);
-        data.features.forEach(f => console.log(`  ${gr('✓')} ${dm(f)}`));
-        console.log();
-      }
-
-      if (data.comingSoon?.length) {
-        console.log(`  ${wh('Coming Soon')}`);
-        data.comingSoon.forEach(f => console.log(`  ${ye('◌')} ${dm(f)}`));
-        console.log();
-      }
-
-      if (data.docs) {
-        console.log(divider());
-        console.log(`  ${dm('Docs: ')}${cy(data.docs)}`);
-      }
-
-    } catch (e) {
-      unspin();
-      console.log(`  ${re('✗')} ${e.message}\n`);
-      process.exit(1);
-    }
-  }
-  console.log();
-}
-
 // chat "<message>"
 async function cmdChat(message, opts) {
   banner();
   if (!message) {
     console.log(`  ${re('✗')} Specify a message\n`);
-    console.log(`  ${dm('Example:')} ${bl('orlix chat')} ${ye('"What is B20?"')}\n`);
+    console.log(`  ${dm('Example:')} ${bl('orlix chat')} ${ye('"What\'s trending on X Layer?"')}\n`);
     process.exit(1);
   }
 
@@ -646,9 +524,7 @@ function cmdHelp() {
   const cmds = [
     ['ping',                     'Check API status and latency'],
     ['analyze <0x... | $TICK>',  'Full token analysis — price, volume, AI verdict'],
-    ['search <query>',           'Search tokens on Base or web'],
-    ['b20',                      'B20 token standard info'],
-    ['b20 tokens',               'Recently deployed B20 tokens'],
+    ['search <query>',           'Search tokens on X Layer or web'],
     ['chat "<message>"',         'Chat with Orlix AI (streams live)'],
     ['help',                     'Show this help'],
   ];
@@ -660,16 +536,13 @@ function cmdHelp() {
 
   console.log(`\n  ${wh('FLAGS')}`);
   console.log(`  ${cy('--json'.padEnd(30))} ${dm('Output raw JSON')}`);
-  console.log(`  ${cy('--network <net>'.padEnd(30))} ${dm('mainnet | sepolia | vibenet  (default: mainnet)')}`);
 
   console.log(`\n  ${wh('EXAMPLES')}`);
   const ex = [
-    `analyze 0x4200000000000000000000000000000000000B20`,
-    `analyze \\$ORLIX`,
-    `search aerodrome`,
-    `b20 tokens --network sepolia`,
-    `b20 tokens --network vibenet`,
-    `chat "what is the B20 token standard?"`,
+    `analyze \\$OKB`,
+    `analyze 0x...`,
+    `search meme`,
+    `chat "what's trending on X Layer?"`,
     `ping`,
   ];
   ex.forEach(e => {
@@ -677,7 +550,7 @@ function cmdHelp() {
   });
 
   console.log(`\n  ${dm('─'.repeat(46))}`);
-  console.log(`  ${dm('orlix.xyz  ·  Base Chain Intelligence  ·  v1.0.0')}`);
+  console.log(`  ${dm('orlix.xyz  ·  X Layer Intelligence  ·  v1.0.0')}`);
   console.log();
 }
 
@@ -725,10 +598,6 @@ async function main() {
 
       case 'search':
         await cmdSearch(rest.join(' ').trim(), opts);
-        break;
-
-      case 'b20':
-        await cmdB20(rest[0], opts);
         break;
 
       case 'chat':
